@@ -21,7 +21,7 @@ class PublicServiceControllerTest extends TestCase
         $response = $this->getJson('/api/public/layanan');
 
         $response->assertOk()
-            ->assertJsonPath('*.slug', ['pajak-tahunan', 'lima-tahun', 'mutasi-tetap', 'mutasi-bbn', 'duplikat', 'badan-hukum', 'balik-nama', 'mutasi-masuk'])
+            ->assertJsonPath('*.slug', ['pajak-tahunan', 'lima-tahun', 'mutasi-tetap', 'mutasi-bbn', 'duplikat', 'badan-hukum', 'balik-nama', 'mutasi-masuk', 'balik-nama-perusahaan'])
             ->assertJsonPath('0', [
                 'nama' => 'Pajak tahunan',
                 'slug' => 'pajak-tahunan',
@@ -52,6 +52,7 @@ class PublicServiceControllerTest extends TestCase
                 ['Kendaraan atas nama perusahaan atau badan hukum'],
                 ['Membeli kendaraan bekas yang terdaftar di Kota Kupang', 'Mengganti nama pemilik di STNK dan BPKB'],
                 ['Pindah ke Kota Kupang dengan kendaraan dari daerah lain', 'Membeli kendaraan dari luar daerah untuk dipakai di Kota Kupang'],
+                ['Membeli kendaraan bekas milik perusahaan', 'Kendaraan perusahaan dijual kepada perorangan'],
             ])
             ->assertJsonPath('1.nama', "Perpanjangan STNK 5\u{00A0}tahun")
             ->assertJsonPath('3.catatan', 'Kendaraan sudah berada di tempat baru? Ajukan permohonan cek fisik bantuan di Samsat tujuan.');

@@ -26,7 +26,8 @@ class TransferServicesMigrationTest extends TestCase
         $this->assertSame(['Pindah ke Kota Kupang dengan kendaraan dari daerah lain', 'Membeli kendaraan dari luar daerah untuk dipakai di Kota Kupang'], $services[1]->situasi);
         $this->assertSame(['id' => 'p1', 'dokumen' => 'Berkas mutasi dari Samsat daerah asal (tersegel)', 'jumlah' => '1 berkas'], $services[1]->persyaratan[0]);
         $this->assertSame(['Loket 3', true, 'layanan'], [$services[0]->loket, $services[0]->cek_fisik, $services[0]->jenis]);
-        $this->assertSame(['balik-nama', 'mutasi-masuk'], array_slice($this->getJson('/api/public/layanan')->assertOk()->json('*.slug'), -2));
+        // D-102 adds the change of owner from a company after them
+        $this->assertSame(['balik-nama', 'mutasi-masuk'], array_slice($this->getJson('/api/public/layanan')->assertOk()->json('*.slug'), -3, 2));
     }
 
     public function test_adds_drafts_only_for_free_slugs_and_removes_only_drafts(): void
@@ -75,7 +76,8 @@ class TransferServicesMigrationTest extends TestCase
      */
     private function migrations(): array
     {
-        $this->assertDatabaseCount('services', 8);
+        // The six initial services, these two, and the change of owner from a company (D-102)
+        $this->assertDatabaseCount('services', 9);
 
         return [
             require database_path('migrations/2026_10_17_110750_insert_draft_transfer_services.php'),

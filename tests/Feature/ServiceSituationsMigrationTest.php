@@ -15,7 +15,8 @@ class ServiceSituationsMigrationTest extends TestCase
 
     public function test_gives_services_added_before_it_no_situations_and_the_initial_ones_theirs(): void
     {
-        $this->assertDatabaseCount('services', 8);
+        // The six initial services, the two of D-061 and the change of owner from a company (D-102)
+        $this->assertDatabaseCount('services', 9);
         /** @var Migration $migration */
         $migration = require database_path('migrations/2026_10_17_084541_add_situations_to_services_table.php');
         $migration->down();

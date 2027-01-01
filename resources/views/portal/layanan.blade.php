@@ -251,6 +251,7 @@
           <button class="btn btn--ghost btn--sm" type="button" data-unduh-persyaratan="semua"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg>Unduh semua persyaratan</button>
           <p class="unduh__status" role="status" data-unduh-status></p>
           <button class="btn btn--ghost btn--sm" type="button" data-print><svg class="i" aria-hidden="true"><use href="#i-printer"/></svg>Cetak halaman</button>
+          <a class="btn btn--ghost btn--sm" href="#contoh-surat"><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg>Contoh &amp; template surat</a>
           <a class="btn btn--ghost btn--sm" href="unduhan.html"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Unduh formulir</a>
         </div>
       </aside>
@@ -264,6 +265,136 @@
       </div>
     </div>
   </section>
+
+  <!-- Contoh dan template surat (D-102): contoh kuitansi jual beli di dialog; template surat Word dan PDF di
+       public/assets/unduhan. Nama berkas berversi (-v1), karena domain utama menyimpan public/assets setahun:
+       berkas pengganti perlu nama baru. main.js menautkan berkas persyaratan yang cocok di kartu layanan ke sini. -->
+  <section class="section section--flush-top" id="contoh-surat">
+    <div class="container">
+      <div class="split split--middle" style="margin-bottom: 32px">
+        <div data-reveal>
+          <p class="eyebrow">Contoh &amp; template</p>
+          <h2 class="h2" style="margin-top:20px">Kuitansi dan surat. <span class="tone">Tinggal isi, lalu bawa.</span></h2>
+        </div>
+        <p class="body" data-reveal>Lihat cara menulis kuitansi jual beli, lalu unduh template surat: Word untuk diketik, PDF untuk dicetak dan diisi tangan. Tempel meterai Rp10.000 asli di kotak yang ditandai, lalu tanda tangani melewati meterai.</p>
+      </div>
+      <ul class="templat" role="list">
+        <li class="card templat__item">
+          <span class="templat__ikon" aria-hidden="true"><svg class="i"><use href="#i-edit"/></svg></span>
+          <h3 class="title-sm">Contoh kuitansi jual beli</h3>
+          <p class="templat__guna">Balik nama, mutasi keluar ganti pemilik, dan mutasi masuk bila ganti pemilik. Ditandatangani pemilik lama di atas meterai Rp10.000.</p>
+          <div class="templat__aksi">
+            <button class="btn btn--dark btn--sm" type="button" data-open-dialog="dlg-contoh-kuitansi"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>Lihat contoh</button>
+          </div>
+        </li>
+        <li class="card templat__item">
+          <span class="templat__ikon" aria-hidden="true"><svg class="i"><use href="#i-file"/></svg></span>
+          <h3 class="title-sm">Surat pernyataan STNK hilang atau rusak</h3>
+          <p class="templat__guna">Duplikat STNK hilang atau rusak. Ditandatangani pemilik di atas meterai Rp10.000.</p>
+          <div class="templat__aksi">
+            <a class="btn btn--ghost btn--sm" href="assets/unduhan/surat-pernyataan-stnk-hilang-rusak-v1.docx" download="Surat pernyataan STNK hilang atau rusak.docx" aria-label="Unduh template surat pernyataan STNK hilang atau rusak (Word)"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Word</a>
+            <a class="btn btn--ghost btn--sm" href="assets/unduhan/surat-pernyataan-stnk-hilang-rusak-v1.pdf" download="Surat pernyataan STNK hilang atau rusak.pdf" aria-label="Unduh template surat pernyataan STNK hilang atau rusak (PDF)"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>PDF</a>
+          </div>
+        </li>
+        <li class="card templat__item">
+          <span class="templat__ikon" aria-hidden="true"><svg class="i"><use href="#i-users"/></svg></span>
+          <h3 class="title-sm">Surat kuasa</h3>
+          <p class="templat__guna">Bila pengurusan diwakilkan. Pemberi kuasa menandatangani di atas meterai Rp10.000; lampirkan fotokopi KTP keduanya.</p>
+          <div class="templat__aksi">
+            <a class="btn btn--ghost btn--sm" href="assets/unduhan/surat-kuasa-v1.docx" download="Surat kuasa.docx" aria-label="Unduh template surat kuasa (Word)"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Word</a>
+            <a class="btn btn--ghost btn--sm" href="assets/unduhan/surat-kuasa-v1.pdf" download="Surat kuasa.pdf" aria-label="Unduh template surat kuasa (PDF)"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>PDF</a>
+          </div>
+        </li>
+        <li class="card templat__item">
+          <span class="templat__ikon" aria-hidden="true"><svg class="i"><use href="#i-building"/></svg></span>
+          <h3 class="title-sm">Surat pelepasan hak dari perusahaan</h3>
+          <p class="templat__guna">Balik nama dari perusahaan ke pribadi. Dibuat di atas kop surat, ditandatangani pimpinan, dan dicap basah perusahaan.</p>
+          <div class="templat__aksi">
+            <a class="btn btn--ghost btn--sm" href="assets/unduhan/surat-pelepasan-hak-perusahaan-v1.docx" download="Surat pelepasan hak dari perusahaan.docx" aria-label="Unduh template surat pelepasan hak dari perusahaan (Word)"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Word</a>
+            <a class="btn btn--ghost btn--sm" href="assets/unduhan/surat-pelepasan-hak-perusahaan-v1.pdf" download="Surat pelepasan hak dari perusahaan.pdf" aria-label="Unduh template surat pelepasan hak dari perusahaan (PDF)"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>PDF</a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Contoh kuitansi jual beli (D-102). Meterai dan tanda tangan hanya ilustrasi bertanda CONTOH: tanpa lambang
+       negara, nomor seri, atau pengaman meterai asli. Kertasnya tetap terang juga saat portal bermode gelap. -->
+  <dialog class="dialog dialog--kuitansi" id="dlg-contoh-kuitansi" aria-labelledby="dlg-kuitansi-judul">
+    <div class="dialog__body">
+      <button class="dialog__close" type="button" data-close aria-label="Tutup"><svg class="i i--sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+      <div>
+        <h2 class="title" id="dlg-kuitansi-judul">Contoh penulisan kuitansi jual beli</h2>
+        <p class="kuitansi-pengantar">Ditulis dan ditandatangani pemilik lama (penjual) di atas meterai Rp10.000 asli. Nama, nomor polisi, nomor rangka, dan nomor mesin harus sama dengan KTP, STNK, dan BPKB.</p>
+      </div>
+      <figure class="kuitansi">
+        <div class="kuitansi__kertas">
+          <div class="kuitansi__sisi" aria-hidden="true"><span>KUITANSI</span></div>
+          <div class="kuitansi__isi">
+            <p class="kuitansi__judul">KUITANSI <span class="kuitansi__no">No. <span class="tulisan">01</span></span></p>
+            <dl class="kuitansi__data">
+              <div>
+                <dt>Telah diterima dari</dt>
+                <dd><span class="tulisan">Elwin Bessiesura</span><b class="penanda" aria-hidden="true">1</b></dd>
+              </div>
+              <div>
+                <dt>Uang sebanyak</dt>
+                <dd><span class="tulisan kuitansi__huruf">Dua Ratus Juta Rupiah</span><b class="penanda" aria-hidden="true">2</b></dd>
+              </div>
+              <div>
+                <dt>Guna membayar</dt>
+                <dd><span class="tulisan">Pembelian 1 (satu) unit mobil Toyota Rush, NOPOL DH 1234 ML, warna hitam, dengan nomor rangka MHLJK0054GK1232, nomor mesin MJK0765G40</span><b class="penanda" aria-hidden="true">3</b></dd>
+              </div>
+            </dl>
+            <div class="kuitansi__bawah">
+              <p class="kuitansi__jumlah"><span class="kuitansi__label">Terbilang</span><span class="kuitansi__angka"><span class="tulisan">Rp200.000.000,-</span></span><b class="penanda" aria-hidden="true">4</b></p>
+              <div class="kuitansi__ttd">
+                <p><span class="tulisan">Kota Kupang, 5 Januari 2027</span><b class="penanda" aria-hidden="true">5</b></p>
+                <div class="kuitansi__meterai">
+                  <svg class="meterai" viewBox="0 0 120 96" role="img" aria-label="Ilustrasi meterai tempel Rp10.000, bukan meterai asli">
+                    <defs>
+                      <pattern id="meterai-pola" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 2.5h5" stroke="#f0a8c4" stroke-width="1.1"/></pattern>
+                      <mask id="meterai-perforasi"><rect width="120" height="96" fill="#fff"/><rect width="120" height="96" fill="none" stroke="#000" stroke-width="5" stroke-dasharray="0 6" stroke-linecap="round"/></mask>
+                    </defs>
+                    <g mask="url(#meterai-perforasi)">
+                      <rect width="120" height="96" fill="#fbe1eb"/>
+                      <rect width="120" height="96" fill="url(#meterai-pola)"/>
+                      <rect x="6" y="6" width="108" height="84" rx="2" fill="none" stroke="#b3245f" stroke-width="1.4"/>
+                      <circle cx="29" cy="52" r="16" fill="#fff" fill-opacity=".6" stroke="#b3245f" stroke-width="1.2"/>
+                      <circle cx="29" cy="52" r="10" fill="none" stroke="#c2185b" stroke-width=".9" stroke-dasharray="2 1.6"/>
+                      <text x="60" y="20" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="#8f1747">METERAI TEMPEL</text>
+                      <text x="82" y="60" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="800" fill="#8f1747">10000</text>
+                      <text x="82" y="73" text-anchor="middle" font-family="Arial, sans-serif" font-size="6.2" font-weight="700" letter-spacing=".5" fill="#8f1747">SEPULUH RIBU RUPIAH</text>
+                    </g>
+                    <text x="60" y="58" text-anchor="middle" transform="rotate(-18 60 50)" font-family="Arial, sans-serif" font-size="24" font-weight="800" letter-spacing="3" fill="#d32f2f" fill-opacity=".62">CONTOH</text>
+                  </svg>
+                  <svg class="ttd" viewBox="0 0 220 110" aria-hidden="true">
+                    <g transform="translate(46 24)">
+                      <path d="M40 66c7-19 13-37 18-36 5 2-5 33 0 34 5 1 10-21 16-20 5 1 0 17 5 17 6 0 9-14 15-13 6 1 0 14 7 14 7 0 11-17 18-16 6 1 0 13 8 13 10 0 17-10 26-9 8 1 11 5 22 2" fill="none" stroke="#1e3a8a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M34 75c38-5 80-8 128-11" fill="none" stroke="#1e3a8a" stroke-width="1.7" stroke-linecap="round"/>
+                    </g>
+                  </svg>
+                  <b class="penanda" aria-hidden="true">6</b>
+                </div>
+                <p class="kuitansi__nama"><span class="tulisan">Helwin Edon</span><b class="penanda" aria-hidden="true">7</b></p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption class="sr-only">Contoh kuitansi: telah diterima dari Elwin Bessiesura (pembeli, pemilik baru) uang sebanyak dua ratus juta rupiah guna membayar pembelian satu unit mobil Toyota Rush, ditandatangani Helwin Edon (pemilik lama) di atas meterai Rp10.000 pada 5 Januari 2027 di Kota Kupang.</figcaption>
+      </figure>
+      <ol class="kuitansi-catatan" role="list">
+        <li><b aria-hidden="true">1</b><span><strong>Telah diterima dari:</strong> nama pembeli (pemilik baru) sesuai KTP.</span></li>
+        <li><b aria-hidden="true">2</b><span><strong>Uang sebanyak:</strong> harga ditulis dengan huruf.</span></li>
+        <li><b aria-hidden="true">3</b><span><strong>Guna membayar:</strong> jenis dan merek kendaraan, nomor polisi, warna, nomor rangka, dan nomor mesin sesuai STNK dan BPKB.</span></li>
+        <li><b aria-hidden="true">4</b><span><strong>Terbilang:</strong> harga ditulis dengan angka, sama dengan yang ditulis huruf.</span></li>
+        <li><b aria-hidden="true">5</b><span>Tempat dan tanggal jual beli.</span></li>
+        <li><b aria-hidden="true">6</b><span>Tempel meterai Rp10.000 asli, lalu pemilik lama menandatangani sebagian di atas meterai.</span></li>
+        <li><b aria-hidden="true">7</b><span>Nama pemilik lama (penjual) sesuai KTP, STNK, dan BPKB.</span></li>
+      </ol>
+      <p class="micro muted">Meterai dan tanda tangan di atas hanya ilustrasi, bukan meterai asli. Kendaraan milik perusahaan: kuitansi ditandatangani pimpinan dan dicap basah perusahaan.</p>
+    </div>
+  </dialog>
 
   <!-- Alur non-tunai (D-092): bayar pajak tahunan online lewat aplikasi PRO NTT, sesuai poster dan video tutorial BPAD Provinsi NTT -->
   <section class="section section--flush-top" id="alur">

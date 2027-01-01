@@ -1564,6 +1564,8 @@ Halaman Layanan, panduan *Layanan apa yang saya perlukan?* di atasnya ([D-059](d
 | Galat | `422` untuk query parameter apa pun; `405` untuk metode tulis; `429` setelah batas laju yang sama dengan `GET /api/public/faq`; `503` bila data tidak bisa dibaca, tidak pernah daftar kosong sebagai gantinya. |
 | Cache | `Cache-Control: no-store`; tidak memulai sesi dan tidak memasang cookie. |
 
+Halaman Layanan menautkan berkas persyaratan yang cocok ke contoh kuitansi atau template surat di `public/assets/unduhan` menurut kata di nama berkas dan catatan ([D-102](decisions.md#d-102--2027-01-01--contoh-kuitansi-jual-beli-template-surat-dan-balik-nama-dari-papan-persyaratan)); API tidak berubah.
+
 Kode: `app/Http/Controllers/PublicServiceController.php`, `app/Actions/ListPublicServices.php`. Tes: `tests/Feature/PublicServiceControllerTest.php`.
 
 ## `GET /api/public/dokumen`

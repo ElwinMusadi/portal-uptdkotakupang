@@ -179,6 +179,7 @@
   // Bagian halaman yang tidak ada di menu navbar
   const CARI_HALAMAN_LAIN = [
     ["Layanan apa yang saya perlukan?", "Panduan memilih layanan dan berkas sesuai keperluan.", "/layanan#panduan"],
+    ["Contoh kuitansi dan template surat", "Contoh kuitansi jual beli bermeterai, template surat kuasa, surat pernyataan STNK hilang atau rusak, dan surat pelepasan hak perusahaan.", "/layanan#contoh-surat"],
     ["Lacak pesan atau pengaduan", "Status dan balasan petugas dari nomor tiket.", "/kontak#lacak-pesan"],
     ["Kirim pertanyaan atau pengaduan", "Formulir pesan kepada UPTD.", "/kontak#masukan"],
   ];
@@ -1175,14 +1176,39 @@
     ...(l.diwakilkan ? ['<span class="tag tag--line">Dapat diwakilkan</span>'] : []),
     ...l.label.map((t) => `<span class="tag tag--line">${esc(t)}</span>`),
   ].join("");
+  /* Contoh dan template surat (D-102). Berkas persyaratan yang cocok mendapat tautan ke contoh kuitansi
+     (dialog #dlg-contoh-kuitansi di halaman Layanan) atau ke template suratnya; dikenali dari kata di nama
+     berkas dan catatan, jadi tetap jalan walau petugas mengubah kalimatnya. Nama berkas berversi, sama
+     dengan bagian #contoh-surat di layanan.blade.php. */
+  const TEMPLATE_SURAT = [
+    { pola: /pelepasan\s+hak/i, nama: "surat pelepasan hak dari perusahaan", berkas: "assets/unduhan/surat-pelepasan-hak-perusahaan-v1", simpan: "Surat pelepasan hak dari perusahaan" },
+    { pola: /surat\s+pernyataan.*\bstnk\b|\bstnk\b.*surat\s+pernyataan/i, nama: "surat pernyataan STNK hilang atau rusak", berkas: "assets/unduhan/surat-pernyataan-stnk-hilang-rusak-v1", simpan: "Surat pernyataan STNK hilang atau rusak" },
+    { pola: /surat\s+kuasa/i, nama: "surat kuasa", berkas: "assets/unduhan/surat-kuasa-v1", simpan: "Surat kuasa" },
+  ];
+  const POLA_KUITANSI = /\bk[uw]itansi\b/i;
+  const tautanTemplate = (t) => `<span class="lampiran no-print">Template: <a href="${t.berkas}.docx" download="${t.simpan}.docx" aria-label="Unduh template ${t.nama} (Word)">Word</a> <a href="${t.berkas}.pdf" download="${t.simpan}.pdf" aria-label="Unduh template ${t.nama} (PDF)">PDF</a></span>`;
+  const templateUntuk = (teks) => TEMPLATE_SURAT.find((t) => t.pola.test(teks));
+  // Baris berkas: template lebih dulu; kuitansi mendapat contohnya. Catatan hanya template, karena catatan
+  // bisa menyebut kuitansi untuk mengatakan tidak diperlukan.
+  const lampiranBerkas = (dokumen) => {
+    const t = templateUntuk(dokumen);
+    if (t) return tautanTemplate(t);
+    return POLA_KUITANSI.test(dokumen)
+      ? '<span class="lampiran no-print"><button type="button" data-open-dialog="dlg-contoh-kuitansi">Lihat contoh kuitansi</button></span>'
+      : "";
+  };
+  const lampiranCatatan = (catatan) => {
+    const t = templateUntuk(catatan);
+    return t ? tautanTemplate(t) : "";
+  };
   const tabelPersyaratan = (persyaratan) => `<div class="table-wrap"><table class="table">
     <thead><tr><th scope="col">No</th><th scope="col">Kelengkapan dokumen</th><th scope="col" class="num">Jumlah</th></tr></thead>
     <tbody>${persyaratan.map((p, i) => {
       const [utama, ket] = pisahKeterangan(p.dokumen);
-      return `<tr><td>${i + 1}</td><td>${esc(utama)}${ket ? ` <span class="muted">(${esc(ket)})</span>` : ""}</td><td class="num">${esc(p.jumlah || "—")}</td></tr>`;
+      return `<tr><td>${i + 1}</td><td>${esc(utama)}${ket ? ` <span class="muted">(${esc(ket)})</span>` : ""}${lampiranBerkas(p.dokumen)}</td><td class="num">${esc(p.jumlah || "—")}</td></tr>`;
     }).join("")}</tbody>
   </table></div>`;
-  const catatanLayanan = (catatan) => (catatan ? `<p class="svc__note"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span>${esc(catatan)}</span></p>` : "");
+  const catatanLayanan = (catatan) => (catatan ? `<p class="svc__note"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span>${esc(catatan)}${lampiranCatatan(catatan)}</span></p>` : "");
 
   function initLayanan() {
     const daftar = $("[data-layanan-daftar]");
@@ -2733,10 +2759,12 @@
 
   /* ---------- Dialog ---------- */
   function initDialogs() {
-    $$("[data-open-dialog]").forEach((b) => b.addEventListener("click", () => {
-      const dlg = document.getElementById(b.dataset.openDialog);
-      if (dlg?.showModal) bukaDialog(dlg);
-    }));
+    // Lewat delegasi, agar tombol yang dipasang kemudian (mis. "Lihat contoh kuitansi" di kartu layanan, D-102) ikut membuka
+    document.addEventListener("click", (e) => {
+      const b = e.target instanceof Element ? e.target.closest("[data-open-dialog]") : null;
+      const dlg = b ? document.getElementById(b.dataset.openDialog) : null;
+      if (dlg?.showModal && !dlg.open) bukaDialog(dlg);
+    });
     $$("dialog").forEach((dlg) => {
       dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
       $$("[data-close]", dlg).forEach((c) => c.addEventListener("click", () => dlg.close()));

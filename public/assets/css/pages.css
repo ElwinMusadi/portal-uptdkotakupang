@@ -405,6 +405,61 @@
 @media (max-width: 960px) { .svc-layout { grid-template-columns: 1fr; } .svc-nav { position: static; } .svc-nav .catlist { grid-auto-flow: column; overflow-x: auto; gap: 18px; padding-bottom: 6px; } .svc-nav .catlist button, .svc-nav .catlist a { white-space: nowrap; } }
 @media (max-width: 560px) { .svc__head { flex-direction: column; } }
 
+/* Contoh dan template surat (D-102): tautan di baris berkas persyaratan, kartu unduhan, dan contoh kuitansi */
+.lampiran { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-left: 8px; font-size: 13px; color: var(--text-2); }
+.lampiran a, .lampiran button { color: var(--accent-ink); font-weight: 550; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+.lampiran a:hover, .lampiran button:hover { text-decoration-color: currentColor; }
+.svc__note .lampiran { margin-left: 6px; }
+.templat { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr)); gap: 16px; }
+.templat__item { padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+.templat__ikon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--paper); color: var(--accent-ink); }
+.templat__guna { color: var(--text-2); font-size: 14px; line-height: 1.55; flex: 1; }
+.templat__aksi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+.dialog--kuitansi { width: min(920px, calc(100% - 32px)); }
+.dialog--kuitansi .dialog__body { padding: 56px clamp(16px, 3vw, 32px) 28px; display: grid; gap: 18px; }
+.kuitansi-pengantar { margin-top: 6px; color: var(--text-2); font-size: 14.5px; max-width: 64ch; }
+/* Kertas kuitansi selalu terang, juga saat portal bermode gelap */
+.kuitansi { margin: 0; color: #1f2430; font-family: Georgia, "Times New Roman", serif; }
+.kuitansi__kertas { display: grid; grid-template-columns: 52px minmax(0, 1fr); background: #fffdf5; border: 1px solid #d9cfb8; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 0 #ece4cf, 0 14px 30px -20px rgba(60, 40, 0, .45); }
+.kuitansi__sisi { display: grid; place-items: center; background: repeating-linear-gradient(135deg, #e6f0e8 0 6px, #d3e7d9 6px 12px); border-right: 2px dashed #b6ccbd; }
+.kuitansi__sisi span { writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: .45em; font-weight: 700; font-size: 13px; color: #2f6b47; }
+.kuitansi__isi { padding: 22px 26px 24px; min-width: 0; }
+.kuitansi__judul { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 6px; border-bottom: 2px solid #2f6b47; font-size: 18px; font-weight: 700; letter-spacing: .25em; color: #2f6b47; }
+.kuitansi__no { font-size: 14px; font-weight: 400; letter-spacing: 0; color: #4b5060; }
+.kuitansi__data { margin: 14px 0 0; display: grid; gap: 10px; }
+.kuitansi__data > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px; align-items: end; }
+.kuitansi__data dt { font-size: 14px; color: #4b5060; padding-bottom: 4px; }
+.kuitansi__data dt::after { content: " :"; }
+.kuitansi__data dd { margin: 0; padding-bottom: 2px; border-bottom: 1px dotted #9aa0ad; line-height: 1.65; }
+.kuitansi .tulisan { font-family: "Segoe Print", "Bradley Hand", "Noteworthy", "Comic Neue", cursive; font-size: 15.5px; color: #1e3a8a; }
+.kuitansi__huruf { padding: 0 6px; background: #edf4ee; border-radius: 3px; }
+.kuitansi__bawah { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 18px 28px; margin-top: 20px; }
+.kuitansi__jumlah { display: inline-flex; align-items: center; gap: 10px; }
+.kuitansi__label { font-size: 14px; color: #4b5060; }
+.kuitansi__angka { padding: 6px 18px; border: 2px solid #2f6b47; border-radius: 3px; background: #edf4ee; font-weight: 700; }
+.kuitansi__ttd { text-align: center; min-width: 230px; margin-left: auto; }
+.kuitansi__meterai { position: relative; width: 220px; height: 110px; margin: 6px auto 0; }
+.kuitansi__meterai .meterai { position: absolute; left: 22px; top: 2px; width: 125px; height: 100px; transform: rotate(-3deg); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .18)); }
+.kuitansi__meterai .ttd { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kuitansi__meterai .penanda { position: absolute; right: 4px; top: 2px; }
+.kuitansi__nama { display: inline-block; min-width: 180px; padding-top: 2px; border-top: 1px solid #1f2430; }
+.penanda, .kuitansi-catatan b { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; background: #ea580c; color: #fff; font: 700 11px/1 var(--font-sans); }
+.penanda { margin-left: 6px; vertical-align: middle; }
+.kuitansi-catatan { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 8px 20px; font-size: 14px; line-height: 1.5; }
+.kuitansi-catatan li { display: flex; align-items: flex-start; gap: 10px; }
+.kuitansi-catatan b { margin-top: 1px; }
+@media (max-width: 640px) {
+  .kuitansi__kertas { grid-template-columns: 26px minmax(0, 1fr); }
+  .kuitansi__sisi span { font-size: 10px; letter-spacing: .3em; }
+  .kuitansi__isi { padding: 16px 14px 18px; }
+  .kuitansi__judul { font-size: 16px; letter-spacing: .15em; }
+  .kuitansi__data > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .kuitansi__data dt { padding-bottom: 0; }
+  .kuitansi__bawah { flex-direction: column; align-items: stretch; }
+  .kuitansi__jumlah { flex-wrap: wrap; }
+}
+
 /* ---------- Langkah alur ---------- */
 .steps { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; counter-reset: s; }
 .step { background: var(--surface); border: var(--hairline); border-radius: var(--r-md); padding: 20px; display: flex; flex-direction: column; gap: 10px; position: relative; }
