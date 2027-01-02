@@ -33,4 +33,12 @@ class PotentialImportFactory extends Factory
     {
         return $this->state(['jumlah' => $rows, 'selesai_pada' => null, 'tanggal_penetapan' => null]);
     }
+
+    /**
+     * An import replaced, dropped or deleted, whose rows are being removed.
+     */
+    public function discarded(): static
+    {
+        return $this->state(['dihapus_pada' => '2026-10-16 02:30:00']);
+    }
 }

@@ -19,18 +19,23 @@ use Illuminate\Support\Facades\DB;
 /**
  * Importing BPAD's potential-tax file for Pemetaan PKB (D-052): the data
  * shown now, starting an import, its parts, finishing it, showing it on the
- * portal and deleting the data (administrators).
+ * portal, deleting the data (administrators) and removing the rows of data
+ * replaced or deleted, a batch per request (D-103).
  */
 class PotentialImportController extends Controller
 {
     /**
-     * The import Pemetaan PKB shows, or null before the first one.
+     * The import Pemetaan PKB shows, or null before the first one, and how
+     * many rows of data replaced or deleted are still to be removed.
      */
-    public function show(): JsonResponse
+    public function show(ImportPotentialVehicles $import): JsonResponse
     {
         $current = PotentialImport::current()?->load('importer');
 
-        return response()->json(['impor' => $current === null ? null : PotentialImportResource::make($current)]);
+        return response()->json([
+            'impor' => $current === null ? null : PotentialImportResource::make($current),
+            'sisaDataLama' => $import->left(),
+        ]);
     }
 
     /**
@@ -91,7 +96,16 @@ class PotentialImportController extends Controller
     }
 
     /**
-     * Delete the data Pemetaan PKB shows.
+     * Remove a batch of rows of data replaced or deleted; the dashboard asks
+     * again until none are left.
+     */
+    public function purge(ImportPotentialVehicles $import): JsonResponse
+    {
+        return response()->json(['sisa' => $import->purge()]);
+    }
+
+    /**
+     * Delete the data Pemetaan PKB shows; its rows are removed afterwards.
      */
     public function destroy(Request $request, ImportPotentialVehicles $import): Response
     {

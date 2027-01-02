@@ -10,9 +10,11 @@ use App\Models\PotentialVehicle;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The Pemetaan PKB summary of an import (D-052). When the import finishes,
- * its vehicles are counted once per due month, kelurahan, wheel class,
- * compliance group, years in arrears, type and visit outcome; the summary
+ * The Pemetaan PKB summary of an import (D-052). While the rows arrive, each
+ * part's vehicles are counted once per due month, kelurahan, wheel class,
+ * compliance group, years in arrears, type and visit outcome and added to
+ * the groups counted before (D-103), so finishing the import needs no count
+ * over the whole file, which ran past the 504 in production; the summary
  * for one due month or all is then built from those few thousand rows: the
  * vehicles per wheel class and compliance group with the tax and fines due
  * and in arrears, for the city, each kecamatan and each kelurahan; the
@@ -28,43 +30,75 @@ class BuildPotentialSummary
     private const int ROWS_PER_INSERT = 300;
 
     /**
-     * Count the import's vehicles for its summary, anew. A visit outcome is
-     * the part before the officer's note, "SIAP BAYAR | …" in the .xls table
-     * and "SIAP BAYAR : …" in the .xlsx workbook (D-064), in capitals so that
-     * "Rusak Berat" counts as "RUSAK BERAT".
+     * Vehicles read at once when the summary is counted anew.
+     */
+    private const int ROWS_PER_READ = 1000;
+
+    /**
+     * The columns of a vehicle the summary reads.
+     */
+    private const array COLUMNS = ['bulan_jatuh_tempo', 'kecamatan', 'kelurahan', 'roda', 'kelompok', 'tahun_tunggak', 'jenis', 'dtd_status', ...self::AMOUNTS];
+
+    /**
+     * The amounts summed per group.
+     */
+    private const array AMOUNTS = ['pokok_pajak', 'denda_berjalan', 'pokok_tunggak', 'denda_tunggak', 'tagihan'];
+
+    /**
+     * Count the import's vehicles for its summary anew, e.g. after the rules
+     * of counting change.
      */
     public function store(PotentialImport $import): void
     {
         DB::table('potential_summaries')->where('potential_import_id', $import->getKey())->delete();
 
-        $groups = PotentialVehicle::query()->whereBelongsTo($import, 'import')->toBase()
-            ->selectRaw('bulan_jatuh_tempo, kecamatan, kelurahan, roda, kelompok, tahun_tunggak, jenis, dtd_status, count(*) as kendaraan, sum(pokok_pajak) as pokok_pajak, sum(denda_berjalan) as denda_berjalan, sum(pokok_tunggak) as pokok_tunggak, sum(denda_tunggak) as denda_tunggak, sum(tagihan) as tagihan')
-            ->groupBy('bulan_jatuh_tempo', 'kecamatan', 'kelurahan', 'roda', 'kelompok', 'tahun_tunggak', 'jenis', 'dtd_status')
-            ->get();
+        PotentialVehicle::query()->whereBelongsTo($import, 'import')->toBase()->select(['id', ...self::COLUMNS])
+            ->chunkById(self::ROWS_PER_READ, fn ($vehicles) => $this->count($import, $vehicles->map(fn (object $vehicle): array => (array) $vehicle)->all()));
+    }
 
+    /**
+     * Add vehicles to the import's summary. A visit outcome is the part
+     * before the officer's note, "SIAP BAYAR | …" in the .xls table and
+     * "SIAP BAYAR : …" in the .xlsx workbook (D-064), in capitals so that
+     * "Rusak Berat" counts as "RUSAK BERAT". Each group is found again by a
+     * key of what it counts.
+     *
+     * @param  array<int, array<string, mixed>>  $vehicles
+     */
+    public function count(PotentialImport $import, array $vehicles): void
+    {
         $rows = [];
-        foreach ($groups as $group) {
-            $outcome = mb_strtoupper(trim(preg_split('/[|:]/', $group->dtd_status, 2)[0]));
-            $key = implode("\0", [$group->bulan_jatuh_tempo, $group->kecamatan, $group->kelurahan, $group->roda, $group->kelompok, $group->tahun_tunggak, $group->jenis, $outcome]);
-            $rows[$key] ??= [
-                'potential_import_id' => $import->getKey(),
-                'bulan' => $group->bulan_jatuh_tempo === null ? null : (int) $group->bulan_jatuh_tempo,
-                'kecamatan' => $group->kecamatan,
-                'kelurahan' => $group->kelurahan,
-                'roda' => $group->roda,
-                'kelompok' => $group->kelompok,
-                'tahun_tunggak' => (int) $group->tahun_tunggak,
-                'jenis' => $group->jenis,
-                'hasil_kunjungan' => $outcome,
-                'kendaraan' => 0, 'pokok_pajak' => 0, 'denda_berjalan' => 0, 'pokok_tunggak' => 0, 'denda_tunggak' => 0, 'tagihan' => 0,
+        foreach ($vehicles as $vehicle) {
+            $group = [
+                'bulan' => $vehicle['bulan_jatuh_tempo'] === null ? null : (int) $vehicle['bulan_jatuh_tempo'],
+                'kecamatan' => (string) $vehicle['kecamatan'],
+                'kelurahan' => (string) $vehicle['kelurahan'],
+                'roda' => $vehicle['roda'] === null ? null : (string) $vehicle['roda'],
+                'kelompok' => (string) $vehicle['kelompok'],
+                'tahun_tunggak' => (int) $vehicle['tahun_tunggak'],
+                'jenis' => (string) $vehicle['jenis'],
+                'hasil_kunjungan' => mb_strtoupper(trim(preg_split('/[|:]/', (string) $vehicle['dtd_status'], 2)[0])),
             ];
-            foreach (['kendaraan', 'pokok_pajak', 'denda_berjalan', 'pokok_tunggak', 'denda_tunggak', 'tagihan'] as $column) {
-                $rows[$key][$column] += (int) $group->{$column};
+            $key = sha1(json_encode(array_values($group), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
+            $rows[$key] ??= ['potential_import_id' => $import->getKey(), 'kunci' => $key, ...$group, 'kendaraan' => 0, ...array_fill_keys(self::AMOUNTS, 0)];
+            $rows[$key]['kendaraan']++;
+            foreach (self::AMOUNTS as $column) {
+                $rows[$key][$column] += (int) $vehicle[$column];
             }
         }
 
-        foreach (array_chunk(array_values($rows), self::ROWS_PER_INSERT) as $chunk) {
-            DB::table('potential_summaries')->insert($chunk);
+        foreach (array_chunk(array_keys($rows), self::ROWS_PER_INSERT) as $keys) {
+            $counted = DB::table('potential_summaries')->where('potential_import_id', $import->getKey())->whereIn('kunci', $keys)->get(['kunci', 'kendaraan', ...self::AMOUNTS]);
+            foreach ($counted as $before) {
+                foreach (['kendaraan', ...self::AMOUNTS] as $column) {
+                    $rows[$before->kunci][$column] += (int) $before->{$column};
+                }
+            }
+            DB::table('potential_summaries')->upsert(
+                array_map(fn (string $key): array => $rows[$key], $keys),
+                ['potential_import_id', 'kunci'],
+                ['kendaraan', ...self::AMOUNTS],
+            );
         }
     }
 

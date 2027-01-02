@@ -38,6 +38,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Removing old Data Potensi
+    |--------------------------------------------------------------------------
+    |
+    | Rows of a replaced or deleted Data Potensi import are removed a little
+    | at a time (D-103): each request deletes this many rows at once and
+    | starts no new batch after this many seconds, well under the 504 of the
+    | production gateway, then the dashboard asks again.
+    |
+    */
+
+    'potensi' => [
+        'rows_per_delete' => 1000,
+        'seconds_per_request' => 15,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Public FAQ
     |--------------------------------------------------------------------------
     |

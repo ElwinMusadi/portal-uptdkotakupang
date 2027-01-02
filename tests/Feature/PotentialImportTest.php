@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\BuildPotentialSummary;
 use App\Actions\ReadPotentialRows;
 use App\Enums\DashboardModule;
 use App\Models\Activity;
@@ -39,6 +40,7 @@ class PotentialImportTest extends TestCase
             ['GET', '/api/pemetaan/ringkasan'],
             ['GET', '/api/pemetaan/kendaraan'],
             ['GET', "/api/pemetaan/kendaraan/{$vehicle->id}"],
+            ['DELETE', '/api/pemetaan/impor/lama'],
         ];
 
         foreach ([...$requests, ['DELETE', '/api/pemetaan/impor']] as [$method, $uri]) {
@@ -57,7 +59,8 @@ class PotentialImportTest extends TestCase
     {
         $older = PotentialImport::factory()->create(['jumlah' => 1, 'diterima' => 1, 'selesai_pada' => '2026-10-01 00:00:00', 'tampil' => true]);
         PotentialVehicle::factory()->for($older, 'import')->create();
-        $this->actingAs($this->employee)->getJson('/api/pemetaan/impor')->assertOk()->assertJsonPath('impor.id', $older->id);
+        $dropped = PotentialImport::factory()->unfinished()->discarded()->create();
+        $this->actingAs($this->employee)->getJson('/api/pemetaan/impor')->assertOk()->assertJsonPath('impor.id', $older->id)->assertJsonPath('sisaDataLama', 0);
 
         $started = $this->start(3)->assertCreated()
             ->assertJsonPath('impor.jumlah', 3)
@@ -69,6 +72,7 @@ class PotentialImportTest extends TestCase
         $id = $started->json('impor.id');
 
         $this->part($id, 0, [$this->row(), $this->row(['NOPOL' => 'dh 2 b'])])->assertOk()->assertExactJson(['diterima' => 2, 'jumlah' => 3]);
+        $this->assertSame(2, (int) DB::table('potential_summaries')->where('potential_import_id', $id)->sum('kendaraan'));
         $this->actingAs($this->employee)->postJson("/api/pemetaan/impor/{$id}/selesai")
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['impor' => 'Baru 2 dari 3 baris yang diterima.']);
@@ -83,10 +87,15 @@ class PotentialImportTest extends TestCase
             ->assertJsonPath('tampil', false);
         $this->getJson('/api/public/pemetaan')->assertExactJson(['tersedia' => false]);
 
+        $this->assertSame('2026-10-16 03:00:00', $older->fresh()->dihapus_pada?->toDateTimeString());
+        $this->assertSame('2026-10-16 02:30:00', $dropped->fresh()->dihapus_pada?->toDateTimeString());
+        $this->actingAs($this->employee)->getJson('/api/pemetaan/impor')->assertJsonPath('impor.id', $id)->assertJsonPath('sisaDataLama', 1);
+        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertOk()->assertExactJson(['sisa' => 0]);
         $this->assertModelMissing($older);
+        $this->assertModelMissing($dropped);
         $this->assertSame(['DH1234AB', 'DH2B', 'DH3C'], PotentialVehicle::query()->orderBy('urut')->pluck('nopol')->all());
         $this->assertSame([1, 2, 3], PotentialVehicle::query()->orderBy('urut')->pluck('urut')->all());
-        $this->actingAs($this->employee)->getJson('/api/pemetaan/impor')->assertJsonPath('impor.id', $id);
+        $this->actingAs($this->employee)->getJson('/api/pemetaan/impor')->assertJsonPath('impor.id', $id)->assertJsonPath('sisaDataLama', 0);
         $this->actingAs($this->employee)->getJson('/api/pemetaan/ringkasan')->assertJsonPath('jumlah.kendaraan', 3)->assertJsonPath('jumlah.kelompok.menunggak', 3);
         $this->assertSame([$id], DB::table('potential_summaries')->distinct()->pluck('potential_import_id')->all());
         $activity = Activity::query()->sole();
@@ -175,20 +184,112 @@ class PotentialImportTest extends TestCase
         $this->part($id, 0, array_fill(0, 1001, $this->row()))->assertUnprocessable()->assertJsonValidationErrors(['baris' => 'Satu bagian berisi paling banyak 1000 baris.']);
 
         $this->assertSame([0, 0], [PotentialVehicle::query()->count(), PotentialImport::query()->sole()->diterima]);
-        $this->actingAs($this->employee)->getJson('/api/pemetaan/impor')->assertExactJson(['impor' => null]);
+        $this->assertSame(0, DB::table('potential_summaries')->count());
+        $this->actingAs($this->employee)->getJson('/api/pemetaan/impor')->assertExactJson(['impor' => null, 'sisaDataLama' => 0]);
     }
 
     public function test_starting_an_import_drops_one_left_unfinished(): void
     {
         $left = PotentialImport::factory()->unfinished(5)->create(['diterima' => 1]);
         PotentialVehicle::factory()->for($left, 'import')->create();
+        $dropped = PotentialImport::factory()->unfinished()->discarded()->create();
         $current = PotentialImport::factory()->create();
 
-        $this->start(2)->assertCreated();
+        $id = $this->start(2)->assertCreated()->json('impor.id');
 
+        $this->assertSame('2026-10-16 03:00:00', $left->fresh()->dihapus_pada?->toDateTimeString());
+        $this->assertSame('2026-10-16 02:30:00', $dropped->fresh()->dihapus_pada?->toDateTimeString());
+        $this->assertNull($current->fresh()->dihapus_pada);
+        $this->assertNull(PotentialImport::query()->findOrFail($id)->dihapus_pada);
+        $this->actingAs($this->employee)->getJson('/api/pemetaan/impor')->assertJsonPath('impor.id', $current->id)->assertJsonPath('sisaDataLama', 1);
+        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertOk()->assertExactJson(['sisa' => 0]);
         $this->assertModelMissing($left);
         $this->assertModelExists($current);
         $this->assertSame(0, PotentialVehicle::query()->count());
+    }
+
+    public function test_refuses_parts_and_finishing_of_an_import_dropped_by_another(): void
+    {
+        $first = $this->start(2)->json('impor.id');
+        $this->part($first, 0, [$this->row()])->assertOk();
+        $this->start(1)->assertCreated();
+
+        $message = 'Impor ini dibatalkan karena impor lain dimulai atau datanya dihapus. Mulai impor lagi.';
+        $this->part($first, 1, [$this->row()])->assertUnprocessable()->assertJsonValidationErrors(['baris' => $message]);
+        $this->actingAs($this->employee)->postJson("/api/pemetaan/impor/{$first}/selesai")->assertUnprocessable()->assertJsonValidationErrors(['impor' => $message]);
+        $this->assertNull(PotentialImport::query()->findOrFail($first)->selesai_pada);
+
+        $finished = PotentialImport::factory()->unfinished(1)->create(['diterima' => 1, 'dihapus_pada' => now()]);
+        $this->actingAs($this->employee)->postJson("/api/pemetaan/impor/{$finished->id}/selesai")->assertUnprocessable()->assertJsonValidationErrors(['impor' => $message]);
+    }
+
+    public function test_counts_the_summary_part_by_part_as_a_count_of_the_whole_file_would(): void
+    {
+        $id = $this->start(4)->json('impor.id');
+        $this->part($id, 0, [$this->row(), $this->row(['KELURAHAN' => 'NAIKOTEN I'])])->assertOk();
+        $this->part($id, 2, [$this->row(['NOPOL' => 'DH 9 Z', 'STS KENDARAAN DTD' => 'Siap Bayar : janji minggu depan']), $this->row(['POKOK PAJAK' => '300.000'])])->assertOk();
+
+        $counted = $this->summaryRows($id);
+        $this->assertCount(2, $counted);
+        $oesapa = collect($counted)->firstWhere('kelurahan', 'OESAPA');
+        $this->assertSame([3, 'SIAP BAYAR', 245000 + 245000 + 300000], [$oesapa['kendaraan'], $oesapa['hasil_kunjungan'], $oesapa['pokok_pajak']]);
+        $this->assertSame(573300 * 3 + 628300, (int) DB::table('potential_summaries')->where('potential_import_id', $id)->sum('tagihan'));
+
+        app(BuildPotentialSummary::class)->store(PotentialImport::query()->findOrFail($id));
+        $this->assertSame($counted, $this->summaryRows($id));
+    }
+
+    public function test_removes_data_replaced_or_deleted_a_batch_at_a_time_within_the_time_of_a_request(): void
+    {
+        config(['pintu.potensi.rows_per_delete' => 2, 'pintu.potensi.seconds_per_request' => 0]);
+        $later = PotentialImport::factory()->create(['dihapus_pada' => '2026-10-16 02:50:00']);
+        PotentialVehicle::factory()->for($later, 'import')->create();
+        $earlier = PotentialImport::factory()->create(['dihapus_pada' => '2026-10-16 02:40:00']);
+        PotentialVehicle::factory()->count(5)->for($earlier, 'import')->create();
+        DB::table('potential_summaries')->insert(['potential_import_id' => $earlier->id, 'kecamatan' => '', 'kelurahan' => '', 'kelompok' => 'taat', 'tahun_tunggak' => 0, 'jenis' => '', 'hasil_kunjungan' => '', 'kendaraan' => 5, 'pokok_pajak' => 0, 'denda_berjalan' => 0, 'pokok_tunggak' => 0, 'denda_tunggak' => 0, 'tagihan' => 0]);
+        $current = PotentialImport::factory()->create(['selesai_pada' => '2026-10-16 02:45:00']);
+        PotentialVehicle::factory()->count(2)->for($current, 'import')->create();
+        $receiving = PotentialImport::factory()->unfinished()->create();
+        PotentialVehicle::factory()->for($receiving, 'import')->create();
+
+        $this->actingAs($this->employee)->getJson('/api/pemetaan/impor')->assertJsonPath('impor.id', $current->id)->assertJsonPath('sisaDataLama', 6);
+        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertExactJson(['sisa' => 4]);
+        $this->assertSame([3, 1], [$earlier->vehicles()->count(), $later->vehicles()->count()]);
+        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertExactJson(['sisa' => 2]);
+        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertExactJson(['sisa' => 0]);
+
+        $this->assertModelMissing($earlier);
+        $this->assertModelMissing($later);
+        $this->assertSame(0, DB::table('potential_summaries')->count());
+        $this->assertSame([2, 1], [$current->vehicles()->count(), $receiving->vehicles()->count()]);
+        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertExactJson(['sisa' => 0]);
+        $this->assertSame(0, Activity::query()->count());
+
+        config(['pintu.potensi.seconds_per_request' => 15]);
+        $current->update(['dihapus_pada' => now()]);
+        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertExactJson(['sisa' => 0]);
+        $this->assertModelMissing($current);
+        $this->assertSame(1, PotentialVehicle::query()->count());
+    }
+
+    public function test_the_migration_marks_every_import_but_the_one_shown_for_removal(): void
+    {
+        $migration = require database_path('migrations/2027_01_02_024322_add_gradual_import_columns_to_potential_tables.php');
+        $migration->down();
+        $older = PotentialImport::query()->create(['berkas' => 'a.xlsx', 'jumlah' => 1, 'selesai_pada' => '2026-10-01 00:00:00']);
+        $shown = PotentialImport::query()->create(['berkas' => 'b.xlsx', 'jumlah' => 1, 'selesai_pada' => '2026-10-18 00:00:00']);
+        $left = PotentialImport::query()->create(['berkas' => 'c.xlsx', 'jumlah' => 1]);
+
+        $migration->up();
+
+        $this->assertSame([true, false, true], [$older->fresh()->dihapus_pada !== null, $shown->fresh()->dihapus_pada !== null, $left->fresh()->dihapus_pada !== null]);
+        $this->assertSame($shown->id, PotentialImport::current()?->id);
+
+        $migration->down();
+        PotentialImport::query()->delete();
+        $only = PotentialImport::query()->create(['berkas' => 'd.xlsx', 'jumlah' => 1]);
+        $migration->up();
+        $this->assertNotNull($only->fresh()->dihapus_pada);
     }
 
     public function test_administrators_delete_the_data_shown(): void
@@ -200,10 +301,13 @@ class PotentialImportTest extends TestCase
 
         $this->actingAs($administrator)->deleteJson('/api/pemetaan/impor')->assertNoContent();
 
+        $this->assertSame('2026-10-16 03:00:00', $current->fresh()->dihapus_pada?->toDateTimeString());
+        $this->assertSame(['menghapus', 'Data potensi PKB penetapan 16 Okt 2026 (2 kendaraan)'], [Activity::query()->sole()->action, Activity::query()->sole()->target]);
+        $this->actingAs($administrator)->getJson('/api/pemetaan/impor')->assertExactJson(['impor' => null, 'sisaDataLama' => 2]);
+        $this->actingAs($administrator)->deleteJson('/api/pemetaan/impor')->assertNotFound();
+        $this->actingAs($administrator)->deleteJson('/api/pemetaan/impor/lama')->assertOk()->assertExactJson(['sisa' => 0]);
         $this->assertModelMissing($current);
         $this->assertSame(0, PotentialVehicle::query()->count());
-        $this->assertSame(['menghapus', 'Data potensi PKB penetapan 16 Okt 2026 (2 kendaraan)'], [Activity::query()->sole()->action, Activity::query()->sole()->target]);
-        $this->actingAs($administrator)->getJson('/api/pemetaan/impor')->assertExactJson(['impor' => null]);
     }
 
     public function test_administrators_show_the_data_on_the_portal_and_take_it_off(): void
@@ -227,6 +331,17 @@ class PotentialImportTest extends TestCase
             [['menampilkan', 'Data potensi PKB penetapan 16 Okt 2026 (2 kendaraan) di portal'], ['menyembunyikan', 'Data potensi PKB penetapan 16 Okt 2026 (2 kendaraan) dari portal']],
             Activity::query()->oldest('id')->get()->map(fn (Activity $activity): array => [$activity->action, $activity->target])->all(),
         );
+    }
+
+    /**
+     * The summary rows of an import, without their ids and keys, in order.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function summaryRows(string $id): array
+    {
+        return DB::table('potential_summaries')->where('potential_import_id', $id)->orderBy('kelurahan')->get()
+            ->map(fn (object $row): array => array_diff_key((array) $row, ['id' => true, 'kunci' => true]))->all();
     }
 
     private function start(int $rows): TestResponse

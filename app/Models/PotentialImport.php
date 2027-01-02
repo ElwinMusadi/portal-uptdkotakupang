@@ -17,12 +17,15 @@ use Illuminate\Support\Carbon;
  * arrive in parts; once all arrived the import is finished and replaces the
  * data before it, so Pemetaan PKB always shows the latest finished import.
  * Its figures appear on the public portal once an Administrator turns
- * "tampil" on (D-052 slice 2).
+ * "tampil" on (D-052 slice 2). An import replaced, dropped or deleted is
+ * only marked "dihapus_pada" at once; its rows are then removed a little at
+ * a time (D-103).
  *
  * @property ?Carbon $tanggal_penetapan
  * @property ?Carbon $selesai_pada
+ * @property ?Carbon $dihapus_pada
  */
-#[Fillable(['berkas', 'jumlah', 'diterima', 'tanggal_penetapan', 'diimpor_oleh', 'selesai_pada', 'tampil'])]
+#[Fillable(['berkas', 'jumlah', 'diterima', 'tanggal_penetapan', 'diimpor_oleh', 'selesai_pada', 'tampil', 'dihapus_pada'])]
 class PotentialImport extends Model
 {
     /** @use HasFactory<PotentialImportFactory> */
@@ -51,25 +54,37 @@ class PotentialImport extends Model
             'tanggal_penetapan' => 'date',
             'selesai_pada' => 'datetime',
             'tampil' => 'boolean',
+            'dihapus_pada' => 'datetime',
         ];
     }
 
     /**
-     * The import Pemetaan PKB shows: the latest finished one.
+     * The import Pemetaan PKB shows: the latest finished one not marked for
+     * removal.
      */
     public static function current(): ?self
     {
-        return self::query()->whereNotNull('selesai_pada')->latest('selesai_pada')->orderByDesc('id')->first();
+        return self::query()->whereNotNull('selesai_pada')->whereNull('dihapus_pada')->latest('selesai_pada')->orderByDesc('id')->first();
     }
 
     /**
-     * Imports that are not finished.
+     * Imports still receiving their rows.
      *
      * @param  Builder<self>  $query
      */
     public function scopeUnfinished(Builder $query): void
     {
-        $query->whereNull('selesai_pada');
+        $query->whereNull('selesai_pada')->whereNull('dihapus_pada');
+    }
+
+    /**
+     * Imports replaced, dropped or deleted, whose rows are being removed.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeDiscarded(Builder $query): void
+    {
+        $query->whereNotNull('dihapus_pada');
     }
 
     /**

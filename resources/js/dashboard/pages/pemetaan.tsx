@@ -22,6 +22,7 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -30,6 +31,7 @@ import { angka, rupiah, tanggal, tanggalJam, ukuranBerkas } from "@/lib/format"
 import {
   BATAS_SASARAN,
   BELUM_TAAT,
+  hapusDataLama,
   imporBerkasPotensi,
   KECAMATAN,
   KOLOM_BAWAAN,
@@ -128,6 +130,7 @@ export default function HalamanPemetaan() {
           )}
         </div>
       </PengantarHalaman>
+      <PenghapusanDataLama sisa={impor.data?.sisaDataLama ?? 0} />
       {impor.isLoading ? (
         <Skeleton className="h-64" />
       ) : impor.error ? (
@@ -618,6 +621,45 @@ function SheetKendaraan({ id, tutup }: { id: number | null; tutup: () => void })
 
 /* ---------- Impor ---------- */
 
+/**
+ * Baris data lama (digantikan impor baru atau dihapus Administrator) yang
+ * sedang dihapus bertahap di server (D-103). Berjalan sendiri selama masih
+ * ada sisa, dan dilanjutkan setiap kali halaman ini dibuka lagi.
+ */
+function PenghapusanDataLama({ sisa }: { sisa: number }) {
+  const qc = useQueryClient()
+  const [galat, setGalat] = React.useState<string | null>(null)
+  const perlu = sisa > 0
+
+  React.useEffect(() => {
+    if (!perlu || galat) return
+    hapusDataLama(qc).catch((e: unknown) => setGalat((e as Error).message))
+  }, [perlu, galat, qc])
+
+  if (!perlu) return null
+  return (
+    <div className="text-sm text-muted-foreground" aria-live="polite">
+      {galat ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-destructive">
+            Data lama belum selesai dihapus dari server ({angka(sisa)} baris): {galat}
+          </span>
+          <Button variant="outline" size="sm" onClick={() => setGalat(null)}>
+            Lanjutkan
+          </Button>
+        </div>
+      ) : (
+        <p className="flex items-start gap-2">
+          <Spinner aria-hidden className="mt-0.5 shrink-0" />
+          <span>
+            Menghapus data potensi lama dari server: {angka(sisa)} baris tersisa. Data ini sudah tidak dipakai pemetaan; halaman tetap bisa digunakan.
+          </span>
+        </p>
+      )}
+    </div>
+  )
+}
+
 type LangkahImpor = { tahap: "pilih" } | { tahap: "memeriksa" } | { tahap: "siap"; hasil: PemeriksaanBerkas } | { tahap: "mengimpor"; diterima: number; jumlah: number }
 
 function SheetImpor({ sekarang, tutup }: { sekarang: ImporPotensi | null; tutup: () => void }) {
@@ -656,7 +698,7 @@ function SheetImpor({ sekarang, tutup }: { sekarang: ImporPotensi | null; tutup:
     try {
       const hasil = await imporBerkasPotensi(berkas, jumlah, (diterima) => setLangkah({ tahap: "mengimpor", diterima, jumlah }), kendali.current.signal)
       await qc.invalidateQueries({ queryKey: ["pemetaan"] })
-      toast.success(`${angka(hasil.jumlah)} kendaraan diimpor`, { description: "Data potensi sebelumnya sudah digantikan." })
+      toast.success(`${angka(hasil.jumlah)} kendaraan diimpor`, { description: "Data sebelumnya sudah digantikan dan dihapus bertahap dari server." })
       tutup()
     } catch (e) {
       setLangkah({ tahap: "siap", hasil: langkah.hasil })
@@ -670,7 +712,7 @@ function SheetImpor({ sekarang, tutup }: { sekarang: ImporPotensi | null; tutup:
         <SheetHeader className="border-b pr-12">
           <SheetTitle>Impor Data Potensi</SheetTitle>
           <SheetDescription>
-            Berkas Data Potensi dari sistem BPAD (.xlsx atau .xls). Berkas dibaca di peramban lalu dikirim per 1.000 baris, jadi berkas besar pun bisa diimpor; berkas setahun (±300.000 kendaraan) butuh beberapa menit. Impor yang selesai menggantikan data sebelumnya.
+            Berkas Data Potensi dari sistem BPAD (.xlsx atau .xls). Berkas dibaca di peramban lalu dikirim per 1.000 baris, jadi berkas besar pun bisa diimpor; berkas setahun (±300.000 kendaraan) butuh beberapa menit. Impor yang selesai langsung menggantikan data sebelumnya; data lama lalu dihapus bertahap dari server.
           </SheetDescription>
         </SheetHeader>
         <div className="grid flex-1 content-start gap-5 overflow-y-auto p-4">

@@ -644,6 +644,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('/impor', [PotentialImportController::class, 'show'])->can('viewAny', PotentialImport::class)->name('impor.show');
         Route::post('/impor', [PotentialImportController::class, 'store'])->can('create', PotentialImport::class)->name('impor.store');
         Route::delete('/impor', [PotentialImportController::class, 'destroy'])->can('delete', PotentialImport::class)->name('impor.destroy');
+        // Rows of data replaced or deleted, removed a batch per request (D-103).
+        Route::delete('/impor/lama', [PotentialImportController::class, 'purge'])->can('create', PotentialImport::class)->name('impor.lama');
         // Slice 2: shown on the portal only once an Administrator has checked it
         Route::patch('/impor', [PotentialImportController::class, 'update'])->can('publish', PotentialImport::class)->name('impor.update');
         Route::whereUlid('potentialImport')->group(function (): void {

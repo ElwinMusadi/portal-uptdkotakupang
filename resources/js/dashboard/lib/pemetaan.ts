@@ -5,7 +5,7 @@
  * Kupang. Dashboard menyimpan semua kolom termasuk identitas wajib pajak
  * untuk sasaran penagihan (keputusan pemilik). Kontraknya ada di docs/api.md.
  */
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
 
 import { mintaServer } from "@/lib/api/http"
 
@@ -158,11 +158,40 @@ export const BATAS_SASARAN = 200
 
 const KUNCI = ["pemetaan"] as const
 
+/** Data yang tampil sekarang, dan baris data lama (yang sudah digantikan atau dihapus) yang belum terhapus di server */
+export interface KeadaanImpor {
+  impor: ImporPotensi | null
+  sisaDataLama: number
+}
+
 export function useImporPotensi() {
   return useQuery({
     queryKey: [...KUNCI, "impor"],
-    queryFn: () => mintaServer<{ impor: ImporPotensi | null }>("/api/pemetaan/impor", "GET"),
+    queryFn: () => mintaServer<KeadaanImpor>("/api/pemetaan/impor", "GET"),
   })
+}
+
+let penghapusan: Promise<void> | null = null
+
+/**
+ * Menghapus baris data lama di server sedikit demi sedikit (D-103): setiap
+ * permintaan bekerja paling lama ±15 detik agar tidak melewati batas waktu
+ * server (504), lalu melaporkan sisanya ke cache `impor`. Hanya satu
+ * penghapusan berjalan sekaligus; pemanggil berikutnya menunggu yang sama.
+ */
+export function hapusDataLama(qc: QueryClient): Promise<void> {
+  penghapusan ??= (async () => {
+    try {
+      let sisa: number
+      do {
+        sisa = (await mintaServer<{ sisa: number }>("/api/pemetaan/impor/lama", "DELETE")).sisa
+        qc.setQueryData<KeadaanImpor>([...KUNCI, "impor"], (lama) => (lama ? { ...lama, sisaDataLama: sisa } : lama))
+      } while (sisa > 0)
+    } finally {
+      penghapusan = null
+    }
+  })()
+  return penghapusan
 }
 
 export function useRingkasanPemetaan(bulan: number | null) {
@@ -271,7 +300,8 @@ export function useHapusPotensi() {
  * Lintasan kedua: mengumumkan impor, mengirim baris per bagian sesuai
  * urutan berkas, lalu menyelesaikannya. Impor yang selesai menggantikan data
  * sebelumnya; impor yang terhenti di tengah dibuang saat impor berikutnya
- * dimulai.
+ * dimulai. Baris data yang digantikan atau dibuang lalu dihapus bertahap
+ * oleh hapusDataLama (D-103).
  */
 export async function imporBerkasPotensi(
   berkas: File,
