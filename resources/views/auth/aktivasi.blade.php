@@ -29,7 +29,7 @@
       <h1 class="h-display">Aktifkan akun.<br><span class="tone">Pilih kata sandi sendiri.</span></h1>
       <p class="body">Tautan aktivasi hanya bisa dipakai sekali dan berlaku terbatas. Setelah aktif, masuk lewat halaman Login Pegawai.</p>
     </div>
-    <div class="auth__foot"><a class="link-arrow" href="{{ url('/') }}">Kembali ke portal publik</a><span>© 2026 UPTD Pendapatan Daerah Wilayah Kota Kupang</span></div>
+    <div class="auth__foot"><a class="link-arrow" href="{{ url('/') }}">Kembali ke portal publik</a><span>© 2027 UPTD Pendapatan Daerah Wilayah Kota Kupang</span></div>
   </section>
 
   <section class="auth__main">

@@ -366,7 +366,7 @@
     </div>
 
     <div class="footer__bottom">
-      <p data-situs-hak-cipta>© 2026 UPTD Pendapatan Daerah Wilayah Kota Kupang · BPAD Provinsi NTT</p>
+      <p data-situs-hak-cipta>© 2027 UPTD Pendapatan Daerah Wilayah Kota Kupang · BPAD Provinsi NTT</p>
       <ul role="list">
         <li><a href="login.html">Login Pegawai</a></li>
         <li><a href="kebijakan-privasi.html">Kebijakan Privasi</a></li>

@@ -1056,7 +1056,7 @@ function pengaturan(sekarang: Date): Pengaturan {
       deskripsi:
         "Unit Pelaksana Teknis Daerah pada Badan Pendapatan dan Aset Daerah Provinsi Nusa Tenggara Timur. Kantor bersama Samsat Kota Kupang.",
       urlPortal: "../",
-      hakCipta: "© 2026 UPTD Pendapatan Daerah Wilayah Kota Kupang · BPAD Provinsi NTT",
+      hakCipta: "© 2027 UPTD Pendapatan Daerah Wilayah Kota Kupang · BPAD Provinsi NTT",
     },
     berita: structuredClone(BILAH_PENGUMUMAN_BAWAAN),
     beranda: {

@@ -123,7 +123,7 @@
         <li><span class="numtab__num">04</span><span><strong>Terbit</strong> di portal, tanggal pemutakhirannya tercatat.</span></li>
       </ul>
     </div>
-    <div class="auth__foot"><a class="link-arrow" href="index.html"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg>Kembali ke portal publik</a><span>© 2026 UPTD Pendapatan Daerah Wilayah Kota Kupang</span></div>
+    <div class="auth__foot"><a class="link-arrow" href="index.html"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg>Kembali ke portal publik</a><span>© 2027 UPTD Pendapatan Daerah Wilayah Kota Kupang</span></div>
   </section>
 
   <section class="auth__main">

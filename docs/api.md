@@ -973,7 +973,7 @@ Dipakai tab *Situs* di halaman Pengaturan, sidebar, dan tautan ke portal di dash
   "namaPortal": "PINTU", "kepanjangan": "Portal Informasi dan Pelayanan",
   "namaInstansi": "UPTD Pendapatan Daerah Wilayah Kota Kupang", "namaSingkat": "Samsat Kota Kupang",
   "induk": "Badan Pendapatan dan Aset Daerah Provinsi Nusa Tenggara Timur", "deskripsi": "…",
-  "urlPortal": "../", "hakCipta": "© 2026 UPTD Pendapatan Daerah Wilayah Kota Kupang · BPAD Provinsi NTT"
+  "urlPortal": "../", "hakCipta": "© 2027 UPTD Pendapatan Daerah Wilayah Kota Kupang · BPAD Provinsi NTT"
 }
 ```
 
