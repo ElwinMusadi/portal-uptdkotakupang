@@ -7,8 +7,10 @@
     <meta name="description" content="Dashboard pengelolaan konten PINTU — UPTD Pendapatan Daerah Wilayah Kota Kupang." />
     <meta name="theme-color" content="#F7F6F2" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0A0A0C" media="(prefers-color-scheme: dark)" />
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('assets/img/favicon-32.png') }}" />
-    <link rel="apple-touch-icon" href="{{ asset('assets/img/apple-touch-icon.png') }}" />
+    <link rel="icon" href="{{ asset('assets/img/pintu-b1/favicon-16.png') }}" type="image/png" sizes="16x16" />
+    <link rel="icon" href="{{ asset('assets/img/pintu-b1/favicon-32.png') }}" type="image/png" sizes="32x32" />
+    <link rel="icon" href="{{ asset('assets/img/pintu-b1/favicon.svg') }}" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="{{ asset('assets/img/pintu-b1/apple-touch-icon.png') }}" />
     <title>Dashboard PINTU — UPTD Pendapatan Daerah Wilayah Kota Kupang</title>
     <script>
       // Terapkan tema sebelum aplikasi dimuat agar tidak berkedip; bawaannya Terang

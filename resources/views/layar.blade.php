@@ -6,7 +6,9 @@
   <title>Layar Antrean — PINTU Samsat Kota Kupang</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#0A0A0C">
-  <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="assets/img/pintu-b1/favicon-16.png" type="image/png" sizes="16x16">
+  <link rel="icon" href="assets/img/pintu-b1/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="assets/img/pintu-b1/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="tema-portal.css">
   <style>html, body { margin: 0; min-height: 100%; background: var(--night); color: #fff; font-family: var(--font-sans); }</style>

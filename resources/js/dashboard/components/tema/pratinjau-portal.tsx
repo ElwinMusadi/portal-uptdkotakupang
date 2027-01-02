@@ -8,8 +8,10 @@ import { warnaTitik } from "@/lib/tema"
 const TETAP: Record<string, string> = {
   "--night-muted": "#9BA0A8",
   "--night-faint": "#5C6068",
-  "--logo-leaf-night": "#7FA4FF",
 }
+
+/** --nav-tint saat navbar terang (teks gelap), sama dengan LIGHT_NAVBAR_RULES di BuildThemeStylesheet */
+const TEKS_NAVBAR_TERANG = "15, 19, 25"
 
 const BATANG = [38, 52, 44, 70, 86, 61]
 
@@ -20,7 +22,8 @@ const BATANG = [38, 52, 44, 70, 86, 61]
  * diterapkan dengan zoom, seperti di portal; mode gelap lewat variabelnya,
  * dengan --chrome untuk permukaan yang tetap gelap dan --on-ink untuk teks
  * di atas tombol yang dibalik. Tombol gelap memakai --ink-fill (warna gelap);
- * navbar memakai --nav-surface dan teks --nav-tint (warna navbar). Motif
+ * navbar memakai --nav-surface dan teks --nav-tint (warna navbar), dengan logo
+ * berwarna di navbar terang dan putih di navbar gelap (D-104). Motif
  * titik digambar DotPattern di belakang isi, dengan petak, warna, dan
  * kejelasan yang sama dengan /tema-portal.css (D-073, D-074).
  */
@@ -52,10 +55,13 @@ export function PratinjauPortal({
     >
       {motif === "titik" && <DotPattern className="-z-10" style={{ fill: warnaTitik(mode, kejelasan) }} />}
       <div className="flex items-center justify-between rounded-full bg-(--p-nav-surface) py-2 pr-2 pl-4 text-xs text-[rgb(var(--p-nav-tint))]">
-        <span className="flex items-center gap-2 font-semibold tracking-[0.08em]">
-          <span aria-hidden="true" className="size-3 rotate-45 rounded-[3px] bg-(--p-logo-leaf-night)" />
-          PINTU
-        </span>
+        <img
+          src={`/assets/img/pintu-b1/${variabel["--nav-tint"] === TEKS_NAVBAR_TERANG ? "ringkas-utama" : "ringkas-putih"}.svg`}
+          alt=""
+          width={388}
+          height={100}
+          className="h-7.5 w-auto"
+        />
         <span className="rounded-full bg-(--p-nav-cta) px-3 py-1 text-(--p-nav-cta-text)">Masuk</span>
       </div>
 

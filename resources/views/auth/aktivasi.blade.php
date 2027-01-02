@@ -6,8 +6,10 @@
   <title>Aktivasi Akun — PINTU UPTD Pendapatan Daerah Wilayah Kota Kupang</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#F7F6F2">
-  <link rel="icon" href="{{ asset('assets/img/favicon-32.png') }}" type="image/png" sizes="32x32">
-  <link rel="apple-touch-icon" href="{{ asset('assets/img/apple-touch-icon.png') }}">
+  <link rel="icon" href="{{ asset('assets/img/pintu-b1/favicon-16.png') }}" type="image/png" sizes="16x16">
+  <link rel="icon" href="{{ asset('assets/img/pintu-b1/favicon-32.png') }}" type="image/png" sizes="32x32">
+  <link rel="icon" href="{{ asset('assets/img/pintu-b1/favicon.svg') }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ asset('assets/img/pintu-b1/apple-touch-icon.png') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/tokens.css') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/base.css') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/components.css') }}">
@@ -19,7 +21,7 @@
 <main id="main" class="auth">
   <section class="auth__side">
     <a class="auth__brand" href="{{ url('/') }}">
-      <img class="auth__logo" src="{{ asset('assets/img/logo-pintu-nav.png') }}" alt="PINTU" width="1107" height="361">
+      <img class="auth__logo" src="{{ asset('assets/img/pintu-b1/ringkas-utama.svg') }}" alt="PINTU" width="388" height="100">
       <span>Ruang Pegawai · UPTD Kota Kupang</span>
     </a>
     <div class="auth__copy">

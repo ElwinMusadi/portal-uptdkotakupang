@@ -47,10 +47,6 @@
   --accent-line: #C9D6FD;    /* garis di atas --accent-soft */
   --accent-halo: rgba(43, 99, 246, .18); /* lingkar penanda peta */
 
-  /* ---------- Logo: tetap biru PINTU apa pun temanya (D-057) ---------- */
-  --logo-leaf: #2B63F6;
-  --logo-leaf-night: #7FA4FF;
-
   /* ---------- Mockup gelap (hanya di dalam media/mockup) ---------- */
   --night: #0A0A0C;          /* panel */
   --night-2: #17181B;        /* tile */

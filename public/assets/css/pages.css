@@ -29,7 +29,6 @@
 .board__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 6px 18px; }
 .board__brand { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; letter-spacing: .06em; }
 .board__brand span { font-weight: 450; letter-spacing: 0; color: var(--night-muted); }
-.board__brand .mark { width: 20px; height: 20px; color: #fff; --mark-leaf: var(--logo-leaf-night, #7FA4FF); }
 .board__status { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ok-night); background: rgba(95, 211, 155, .1); padding: 6px 12px; border-radius: var(--r-pill); }
 .board__status.is-closed { color: var(--night-muted); background: var(--night-2); }
 .board__grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; }
@@ -173,7 +172,6 @@
 .kanal__col li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-2); }
 .kanal__ic { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: var(--hairline); flex: none; color: var(--ink); }
 .kanal__ic .i { width: 15px; height: 15px; }
-.kanal__ic .mark { width: 16px; height: 16px; }
 .kanal__more { margin-top: 48px; font-size: 15px; color: var(--text-2); display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 900px) {
   .kanal__lines { display: none; }
@@ -675,7 +673,6 @@
 .auth { height: calc(100vh / var(--zoom, 1)); height: calc(100dvh / var(--zoom, 1)); overflow: hidden; overflow: clip; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: minmax(0, 1fr); }
 .auth__side { padding: clamp(24px, 4vw, 56px); display: flex; flex-direction: column; gap: 40px; overflow: hidden; overflow: clip; }
 .auth__brand { display: inline-flex; align-items: center; gap: 10px; }
-.auth__brand .mark { width: 30px; height: 30px; }
 .auth__brand strong { font-size: 14px; letter-spacing: .08em; }
 .auth__brand span { font-size: 12.5px; color: var(--text-2); display: block; line-height: 1.3; }
 .auth__copy { margin-top: auto; margin-bottom: auto; }
@@ -777,7 +774,7 @@
 .specimen-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 900px) { .specimen-grid, .specimen-grid--3 { grid-template-columns: 1fr; } }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.nav--static { position: static; max-width: none; }
+.nav--static { max-width: none; isolation: isolate; } /* tetap relative: lekuknya menempel di contoh, bukan di tepi halaman; isolate: latar kaca (z-index -1) tampil tanpa .nav-wrap */
 .do-dont { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .do-dont > div { border-radius: var(--r-lg); padding: 24px; border: var(--hairline); background: var(--surface); }
 .do-dont h3 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; margin-bottom: 12px; }
@@ -804,8 +801,37 @@
 .emblem-sizes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px; }
 .emblem-sizes figure { display: grid; justify-items: center; gap: 8px; }
 .emblem-sizes figcaption { font-family: var(--font-mono); font-size: 11px; color: var(--text-2); white-space: nowrap; }
-.logo-reserve { padding: 28px; margin-top: 16px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: center; }
-@media (max-width: 560px) { .logo-reserve { grid-template-columns: 1fr; } }
+
+/* ---------- Logo PINTU di design system (D-104) ----------
+   Latar contoh logo tetap (putih, biru tua, biru PINTU) di mode dan tema apa pun. */
+.logo-latar { display: grid; place-items: center; min-height: 168px; padding: 28px 20px; border-radius: var(--r-md); }
+.logo-latar img { display: block; max-width: 100%; height: auto; }
+.logo-latar--terang { background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.logo-utama { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 16px 40px; align-items: center; }
+.logo-utama .logo-latar { min-height: 320px; padding: 48px; }
+.logo-utama .logo-latar img { width: 600px; }
+.logo-makna { list-style: none; display: grid; }
+.logo-makna li { display: grid; gap: 4px; padding: 18px 0; border-top: var(--hairline); }
+.logo-makna li:first-child { border-top: 0; }
+.logo-makna strong { font-size: 15px; font-weight: 600; }
+.logo-makna span { font-size: 14px; color: var(--text-2); line-height: 1.5; }
+.logo-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 16px; }
+.logo-grid figure { display: grid; gap: 12px; align-content: start; }
+.logo-grid figcaption { display: grid; gap: 2px; font-size: 12.5px; color: var(--text-2); line-height: 1.45; }
+.logo-grid figcaption strong { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+/* x = ¼ lebar simbol; lebar simbol = tinggi logo */
+.logo-aman { --x: 16px; justify-self: start; max-width: 100%; padding: var(--x); background: #D6E2FE; }
+.logo-aman__batas { background: #fff; outline: 1px dashed #2561F5; }
+.logo-aman img { display: block; width: auto; height: calc(var(--x) * 4); }
+.logo-tab { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--r-sm); background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.lambang-daerah { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px; margin-top: 40px; }
+.lambang-daerah__aturan { padding-left: 1.1em; display: grid; gap: 6px; font-size: 14px; color: var(--ink-2); }
+@media (max-width: 900px) {
+  .logo-utama, .lambang-daerah { grid-template-columns: minmax(0, 1fr); }
+  .logo-utama .logo-latar { min-height: 0; padding: 32px 24px; }
+  .logo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) { .logo-grid { grid-template-columns: minmax(0, 1fr); } .logo-aman { --x: 12px; } }
 /* Dasbor transparansi: baris filter menggulir di dalam panel, tidak melebarkan halaman (< 360px) */
 .dash > *, .dash__head > * { min-width: 0; }
 

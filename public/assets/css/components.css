@@ -7,19 +7,6 @@
 .i--sm { width: 16px; height: 16px; }
 .i--lg { width: 28px; height: 28px; stroke-width: 1.25; }
 
-/* ---------- Logo PINTU ---------- */
-.mark { width: 28px; height: 28px; flex: none; color: var(--ink); --mark-leaf: var(--logo-leaf, #2B63F6); }
-.wordmark { font-weight: 650; letter-spacing: .08em; font-size: 14px; }
-
-.app-tile {
-  width: 84px; height: 84px; border-radius: calc(26px * var(--r-scale, 1));
-  display: grid; place-items: center;
-  background: var(--surface); border: var(--hairline);
-  box-shadow: var(--shadow-soft);
-  color: var(--ink);
-}
-.app-tile .mark { width: 44px; height: 44px; }
-
 /* ---------- Navbar notch di tepi atas ----------
    Menempel di tepi atas layar dengan sudut bawah membulat; lekuk di kedua
    sisinya menyatukan notch dengan tepi atas. Tetap terlihat saat digulir.
@@ -45,7 +32,6 @@
 .nav::after { left: calc(100% - 1px); background: radial-gradient(circle at 100% 100%, transparent calc(var(--nav-lekuk) - .5px), var(--nav-bg) var(--nav-lekuk)); }
 .nav :focus-visible, .mobile-menu :focus-visible { outline-color: var(--nav-accent, var(--night-accent)); }
 .nav__brand { display: inline-flex; align-items: center; gap: 10px; padding-right: 10px; color: rgb(var(--nav-tint, 255, 255, 255)); }
-.nav__brand .mark { width: 26px; height: 26px; color: rgb(var(--nav-tint, 255, 255, 255)); --mark-leaf: var(--logo-leaf-night, #7FA4FF); }
 .nav__links { display: flex; align-items: center; gap: 2px; list-style: none; margin: 0 4px 0 14px; }
 .nav__link { white-space: nowrap; }
 .nav__icon-btn { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; color: rgba(var(--nav-tint, 255, 255, 255), .72); transition: color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease); }
@@ -504,7 +490,6 @@
 /* Surel dari dashboard (initKontak) boleh dipotong agar tidak melebihi kolom */
 .footer__info [data-kontak-hubungi] a { overflow-wrap: anywhere; }
 .footer__brand { display: flex; align-items: center; gap: 12px; }
-.footer__brand .mark { width: 30px; height: 30px; color: var(--ink); }
 .footer__logo { display: block; flex: none; width: auto; height: 44px; }
 .footer__brand strong { display: block; font-size: 14px; letter-spacing: .08em; }
 .footer__brand span { display: block; font-size: 12.5px; color: var(--text-2); line-height: 1.35; }
@@ -516,6 +501,11 @@
 .footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; padding-top: 20px; border-top: var(--hairline); font-size: 12.5px; color: var(--text-2); }
 .footer__bottom ul { display: flex; flex-wrap: wrap; gap: 6px 20px; list-style: none; }
 .footer__bottom a:hover { color: var(--ink); }
+/* Kredit pengembang (D-104): tulisan ELWINLABS setinggi huruf kapital teksnya; padding memperluas bidang klik tanpa menambah tinggi baris */
+.footer__dev { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 16px; font-size: 12.5px; color: var(--text-2); }
+.footer__dev a { margin-block: -10px; padding-block: 10px; transition: opacity var(--dur-1) var(--ease); }
+.footer__dev a:hover { opacity: .7; }
+.footer__dev-logo { display: block; width: auto; height: 10px; }
 .footer__emblem { display: inline-flex; align-items: center; gap: 8px; }
 .footer__emblem img { width: 18px; }
 @media (max-width: 900px) {
@@ -529,13 +519,18 @@
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); z-index: var(--z-modal); background: var(--chrome, #0F1319); color: #fff; padding: 12px 18px; border-radius: var(--r-pill); font-size: 14px; display: inline-flex; gap: 10px; align-items: center; opacity: 0; pointer-events: none; transition: all var(--dur-2) var(--ease); box-shadow: var(--shadow-pop); }
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 
-/* ---------- Lambang Provinsi NTT (logo utama) ----------
+/* ---------- Lambang Provinsi NTT ----------
    Aturan: tinggi diatur, lebar mengikuti (proporsi asli 1020:1081).
    Tanpa filter, bayangan, warna ulang, potong, atau putar. Tinggi minimum 24px. */
 .emblem { display: block; flex: none; width: auto; max-width: none; }
 .nav__brand { gap: 10px; }
 .nav__emblem { height: 31px; }
-.nav__logo { display: block; flex: none; width: auto; height: 31px; }
+/* Logo ringkas PINTU (D-104): lebar paling sedikit 112px di layar; 30px tinggi = 116px lebar.
+   Di navbar lebar logo tidak menyusut: kotak cari yang mengalah menjadi ikon (initCari). */
+.nav__logo { display: block; flex: none; width: auto; height: 30px; }
+@media (min-width: 1001px) { .nav__brand { flex: none; } .nav__logo { max-width: none; } }
+@media (max-width: 1000px) { .nav__brand { padding-right: 0; } }
+@media (max-width: 350px) { .nav-wrap { padding-inline: 12px; } .nav { --nav-lekuk: 12px; } }
 .brand-name { display: grid; line-height: 1.15; }
 .brand-name strong { font-size: 13.5px; font-weight: 650; letter-spacing: .08em; }
 .brand-name small { font-size: 11px; color: var(--night-muted); letter-spacing: 0; white-space: nowrap; }

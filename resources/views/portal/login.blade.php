@@ -7,9 +7,11 @@
   <meta name="description" content="Ruang kerja internal pegawai UPTD Pendapatan Daerah Wilayah Kota Kupang.">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#F7F6F2">
-  <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
-  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-  <link rel="icon" href="assets/img/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="icon" href="assets/img/pintu-b1/favicon-16.png" type="image/png" sizes="16x16">
+  <link rel="icon" href="assets/img/pintu-b1/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="assets/img/pintu-b1/ikon-192.png" type="image/png" sizes="192x192">
+  <link rel="icon" href="assets/img/pintu-b1/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/pintu-b1/apple-touch-icon.png">
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/components.css">
@@ -20,11 +22,6 @@
 <body id="top" data-page="login">
 <!-- @icons -->
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <!-- Logo PINTU: kusen pintu melengkung + daun pintu terbuka (cahaya informasi) -->
-  <symbol id="logo-pintu" viewBox="0 0 32 32">
-    <path fill="currentColor" fill-rule="evenodd" d="M5 30V14.5C5 8.15 9.92 3 16 3s11 5.15 11 11.5V30H5Zm4.5 0V14.75c0-3.73 2.91-6.75 6.5-6.75s6.5 3.02 6.5 6.75V30h-13Z"/>
-    <path style="fill: var(--mark-leaf, #2B63F6)" d="M9.5 15.2 17.2 18v13.4L9.5 30V15.2Z"/>
-  </symbol>
   <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
   <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
@@ -112,7 +109,7 @@
 <main id="main" class="auth">
   <section class="auth__side">
     <a class="auth__brand" href="index.html">
-      <img class="auth__logo" src="assets/img/logo-pintu-nav.png" alt="PINTU" width="1107" height="361">
+      <img class="auth__logo" src="assets/img/pintu-b1/ringkas-utama.svg" alt="PINTU" width="388" height="100">
       <span>Ruang Pegawai · UPTD Kota Kupang</span>
     </a>
     <div class="auth__copy">

@@ -53,7 +53,7 @@ Dashboard memakai rute hash (`/dashboard/#/berita`), jadi satu rute Laravel (`/d
 
 ```
 resources/views/dashboard.blade.php  ← halaman induk (tema terang/gelap dipasang sebelum React dimuat; bawaannya Terang; /tema-dashboard.css dimuat sesudah CSS Vite)
-public/assets/img/                   ← lambang NTT dan favicon (dipakai bersama portal)
+public/assets/img/                   ← logo PINTU (`pintu-b1/`, D-104), ikon, dan lambang NTT (dipakai bersama portal)
 vite.config.ts                       ← entri resources/js/dashboard/main.tsx, keluaran public/build
 resources/js/dashboard/
     ├── main.tsx          ← cek sesi, lalu pasang provider dan router
@@ -510,7 +510,7 @@ Tab *Tampilan* di halaman *Pengaturan* (`#/pengaturan?tab=tampilan`, `components
 - *Pratinjau di portal* (Administrator) membuat tautan pratinjau 30 menit lalu membukanya di tab baru (bila pemblokir pop-up menolak, toast menampilkan tombol Buka); portal di peramban itu memakai tema yang belum disimpan dengan pita penanda. *Akhiri pratinjau* menghapusnya; menyimpan tema juga mengakhirinya.
 - Kartu *Riwayat* (Administrator) menampilkan lima tema terakhir yang disimpan beserta penyimpannya (`useRiwayatTema`); *Pakai lagi* memuat tema itu ke formulir untuk disimpan ulang.
 - Pratinjau dari `POST /api/pengaturan/tema/pratinjau` (ditunda 250 ms selama warna diubah). Bagian Portal menampilkan contoh portal (`components/tema/pratinjau-portal.tsx`) dengan variabel berawalan `--p-`, karena nama variabel portal (mis. `--accent`) juga dipakai dashboard. Dashboard yang sedang dibuka menjadi pratinjau tema dashboard: `<link>` tema tersimpan dinonaktifkan dan stylesheet pratinjau disisipkan (`pratinjauDashboard`), lalu dikembalikan saat tab ditinggalkan. Sesudah disimpan, `/tema-dashboard.css` dimuat ulang tanpa memuat ulang halaman (`muatUlangTemaDashboard`).
-- Logo tetap biru PINTU apa pun warna utamanya.
+- Logo PINTU tidak ikut warna utama: berwarna di latar terang, putih di latar gelap (D-104). Contoh portal memilih versinya dari `--nav-tint`, sama dengan `BuildThemeStylesheet`.
 
 Dashboard dan Absensi memuat `/tema-dashboard.css` sesudah CSS hasil build. Agar tema bisa menimpa tampilan:
 

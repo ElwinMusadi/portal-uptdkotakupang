@@ -176,9 +176,10 @@ function Kepala({ data, dimuat, memuat, perbarui }: { data: Ikhtisar; dimuat: nu
   return (
     <header className="border-b bg-card">
       <div className="mx-auto grid w-full max-w-[100rem] gap-4 px-4 py-4 md:gap-5 md:px-8 md:py-5">
-        <div className="flex items-center gap-3 sm:gap-4">
-          <img src="/assets/img/logo-pintu-nav.png" alt="PINTU" width={1107} height={361} className="h-7 w-auto shrink-0 sm:h-9" />
-          <div className="grid min-w-0 flex-1 gap-0.5 border-l pl-3 sm:pl-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:flex-nowrap sm:gap-4">
+          <img src="/assets/img/pintu-b1/ringkas-utama.svg" alt="PINTU" width={388} height={100} className="h-7.5 w-auto shrink-0 sm:h-9" />
+          {/* Di ponsel judul pindah ke baris kedua, di bawah logo dan tombol */}
+          <div className="order-last grid min-w-0 basis-full gap-0.5 sm:order-none sm:flex-1 sm:basis-auto sm:border-l sm:pl-4">
             <h1 className="text-base leading-tight font-heading font-(--fw-heading) sm:text-xl md:text-2xl">Ikhtisar Penerimaan &amp; Pemetaan PKB</h1>
             <p className="text-xs text-muted-foreground sm:text-sm">
               UPTD Pendapatan Daerah Wilayah Kota Kupang<span className="hidden sm:inline"> · SAMSAT Kota Kupang</span>

@@ -209,7 +209,7 @@ function IsiTampilan({ form, admin }: { form: UseFormReturn<Tema>; admin: boolea
               ) : (
                 <Skeleton className="h-[34rem] rounded-xl" />
               )}
-              <p className="text-xs text-muted-foreground">Logo PINTU tetap biru apa pun warna utamanya.</p>
+              <p className="text-xs text-muted-foreground">Logo PINTU tidak ikut warna utama: biru di latar terang, putih di latar gelap.</p>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="outline" size="sm" disabled={membuka} onClick={bukaDiPortal}>
                   {membuka ? <Spinner /> : <IconExternalLink />}

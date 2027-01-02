@@ -29,18 +29,18 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             <SidebarMenuButton asChild size="lg" className="data-[slot=sidebar-menu-button]:p-1.5!">
               <Link to="/" aria-label={`${situs?.namaPortal ?? "PINTU"} — beranda dashboard`}>
                 <img
-                  src="/assets/img/logo-pintu-nav.png"
+                  src="/assets/img/pintu-b1/ringkas-utama.svg"
                   alt=""
-                  width={1107}
-                  height={361}
-                  className="h-7 w-auto shrink-0 dark:hidden"
+                  width={388}
+                  height={100}
+                  className="h-8 w-auto shrink-0 dark:hidden"
                 />
                 <img
-                  src="/assets/img/logo-pintu-nav-putih.png"
+                  src="/assets/img/pintu-b1/ringkas-putih.svg"
                   alt=""
-                  width={1107}
-                  height={361}
-                  className="hidden h-7 w-auto shrink-0 dark:block"
+                  width={388}
+                  height={100}
+                  className="hidden h-8 w-auto shrink-0 dark:block"
                 />
               </Link>
             </SidebarMenuButton>

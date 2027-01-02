@@ -148,7 +148,7 @@ class ThemeStylesheetTest extends TestCase
         $this->assertSame(1, substr_count($css, '{'));
     }
 
-    public function test_serves_the_portal_dark_with_its_white_footer_logo_and_leaves_the_dashboard_alone(): void
+    public function test_serves_the_portal_dark_with_its_light_footer_logos_and_leaves_the_dashboard_alone(): void
     {
         $this->saveTheme(['mode' => 'gelap']);
 
@@ -156,8 +156,9 @@ class ThemeStylesheetTest extends TestCase
 
         $this->assertStringContainsString("\n:root {\n  color-scheme: dark;\n  --paper: #100F0D;\n", $css);
         $this->assertStringContainsString('  --chrome: #232321;', $css);
-        $this->assertStringEndsWith("}\n.footer__logo { content: url(\"/assets/img/logo-pintu-lockup-putih.png\"); }\n", $css);
-        $this->assertFileExists(public_path('assets/img/logo-pintu-lockup-putih.png'));
+        $this->assertStringEndsWith("}\n.footer__logo { content: url(\"/assets/img/pintu-b1/ringkas-putih.svg\"); }\n.footer__dev-logo { content: url(\"/assets/img/elwinlabs/wordmark-latar-gelap.svg\"); }\n", $css);
+        $this->assertFileExists(public_path('assets/img/pintu-b1/ringkas-putih.svg'));
+        $this->assertFileExists(public_path('assets/img/elwinlabs/wordmark-latar-gelap.svg'));
         $this->assertStringNotContainsString('{', $this->get('/tema-dashboard.css')->getContent());
     }
 
@@ -194,14 +195,14 @@ class ThemeStylesheetTest extends TestCase
         $this->assertStringNotContainsString('{', $this->get('/tema-dashboard.css')->getContent());
     }
 
-    public function test_serves_a_light_navbar_with_the_dark_logo_and_a_glass_navbar_shaped_like_the_notch(): void
+    public function test_serves_a_light_navbar_with_the_coloured_logo_and_a_glass_navbar_shaped_like_the_notch(): void
     {
         $this->saveTheme(['navbar' => '#FFFFFF']);
 
         $light = $this->get('/tema-portal.css')->assertOk()->getContent();
         $this->assertStringContainsString("  --nav-surface: #FFFFFF;\n  --nav-tint: 15, 19, 25;\n", $light);
-        $this->assertStringEndsWith("}\n.nav__logo { content: url(\"/assets/img/logo-pintu-nav.png\"); }\n", $light);
-        $this->assertFileExists(public_path('assets/img/logo-pintu-nav.png'));
+        $this->assertStringEndsWith("}\n.nav__logo { content: url(\"/assets/img/pintu-b1/ringkas-utama.svg\"); }\n", $light);
+        $this->assertFileExists(public_path('assets/img/pintu-b1/ringkas-utama.svg'));
         $this->assertStringNotContainsString('backdrop-filter', $light);
 
         $this->saveTheme(['kaca' => 'sedang']);
@@ -229,7 +230,7 @@ class ThemeStylesheetTest extends TestCase
             'calc(var(--nav-lekuk) * 0.7071) calc(var(--nav-lekuk) * 0.2929)',
             '0 0',
         ], array_values(array_intersect_key($points, array_flip([0, 6, 12, 13, 19, 25, 26, 32, 38, 39, 45, 51]))));
-        $this->assertStringNotContainsString('logo-pintu-nav.png', $glass);
+        $this->assertStringNotContainsString('ringkas-utama.svg', $glass);
         $this->assertStringNotContainsString('{', $this->get('/tema-dashboard.css')->getContent());
     }
 

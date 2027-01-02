@@ -28,7 +28,7 @@ Semuanya satu aplikasi Laravel di root repository, satu origin (D-002):
 
 | Perintah | Kegunaan |
 |---|---|
-| `composer test` | Semua tes PHPUnit di SQLite memori (±55–105 detik, 2077 tes) |
+| `composer test` | Semua tes PHPUnit di SQLite memori (±55–105 detik, 2147 tes) |
 | `php artisan test --compact <berkas> --filter=<tes>` | Tes tertentu |
 | `composer test:mysql` | **Mereset database `pintu`** (berisi data pemilik); hanya dengan izin pemilik dan cadangan |
 | `npm run typecheck` / `npm run lint` / `npm run build` | `tsc -b` / `oxlint resources/js` / `tsc -b && vite build` |
@@ -129,6 +129,7 @@ Build di Laravel Cloud: `composer install --no-dev && npm ci && npm run build &&
   - impor ulang hanya melengkapi nomoratur yang kosong;
   - "terlewat" hanya dihitung untuk celah ≤ 50 nomor, karena lompatan lebih lebar dianggap tumpukan formulir lain;
   - CSV menulis `="0012345"` agar Excel mempertahankan nol.
+- **Logo PINTU B1 Ruang (D-104):** berkas di `public/assets/img/pintu-b1/`; logo *ringkas* paling sempit 112 px, putih di latar gelap dan berwarna di latar terang, tidak ikut warna tema. Logo pengganti perlu folder baru. Kaki halaman memuat kredit "Development by ELWINLABS". Aturannya di `/design-system#logo`.
 - **Tema (D-057):** stylesheet dibuat server di `/tema-portal.css` dan `/tema-dashboard.css`, dengan huruf yang di-host sendiri.
 - **Gulir halus Lenis (D-072):**
   - Lenis 1.3.27 dilayani sendiri dari `public/assets/vendor/lenis-1.3.27/`, hanya di halaman portal berheader;
@@ -193,7 +194,8 @@ Daftar lengkapnya di `KONTEKS-PROYEK.md` §15 dan §18.
   - Realisasi Kota Kupang (D-101): pemilik mengisi saldo awal Kota Kupang 2026 di Realisasi Target › Target produksi (kolom S/D BULAN LALU Form I.I Oktober), lalu mencocokkan Form I.I Oktober dengan contohnya; database `pintu` lokal perlu `php artisan migrate`;
   - Halaman Ikhtisar (D-099, D-100): pemilik mengaktifkan `/laporan-penerimaan` di Pengaturan › Halaman Ikhtisar produksi saat rapat dan menonaktifkannya lagi, lalu memeriksa bagian *Pembayaran PKB*; database `pintu` lokal perlu `php artisan migrate`;
   - Tanya Jawab Beranda (D-094): mulai Januari 2027 hapus kalimat keringanan Pergub 64/2026 di jawaban denda dan bayar online lewat Dashboard › Tanya Jawab;
-  - Impor Data Potensi (D-103): data 1 Januari 2027 sudah tampil di dashboard produksi (tidak perlu impor ulang); setelah perbaikan penghapusan tayang, pemilik membuka Pemetaan PKB produksi sampai keterangan penghapusan data lama hilang, memeriksa angka, lalu menyalakan *Tampil di portal*; database `pintu` lokal perlu `php artisan migrate`;
+  - Impor Data Potensi (D-103): data lama sudah terhapus dan angka produksi cocok dengan berkasnya; sisa: pemilik menyalakan *Tampil di portal*; database `pintu` lokal perlu `php artisan migrate`;
+  - Logo (D-104): poster dan video di `docs/` masih berlogo lama; database `pintu` lokal perlu `php artisan migrate` (logo kartu PINTU di Aplikasi & Situs);
   - Contoh dan template surat (D-102): petugas memeriksa kalimat ketiga template surat; perubahan dibuat ulang dengan `scripts/buat-template-surat.py` sebagai `-v2`, dan namanya diganti di `layanan.blade.php` serta `main.js`;
   - persyaratan mutasi masuk perlu dicocokkan petugas dengan papan loket (D-061, D-062); balik nama sudah sama dengan papan (D-102);
   - Antrean Online: keputusan tersisa, perangkat, uji QR, kamera, dan suara, uji coba paralel, lalu Irisan 5–6.

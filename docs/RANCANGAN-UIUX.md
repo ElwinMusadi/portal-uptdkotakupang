@@ -165,11 +165,10 @@ Sumber kebenaran: `assets/css/tokens.css`. Panduan visual hidup: `design-system.
 
 ### 6.4 Logo & lambang
 
-- **Logo utama:** Lambang Provinsi Nusa Tenggara Timur (`assets/img/lambang-ntt.png`, PNG transparan 1020×1081; turunan web `lambang-ntt-96/192/360.webp`; favicon `favicon-32.png`, `icon-192.png`, `apple-touch-icon.png`).
-- **Lockup:** lambang + teks "PINTU / Samsat Kota Kupang" (navbar) atau "PINTU / Portal Informasi dan Pelayanan / UPTD …" (footer). Lambang dan teks tidak dilebur menjadi satu gambar.
-- **Ukuran:** hero 92–116px, footer 44px, navbar 31px, ikon kanal 26px, papan layanan 24px (minimum). Lambang tidak diletakkan di dalam bentuk lain dan tidak dianimasikan. Atur tinggi; lebar mengikuti proporsi asli.
-- **Larangan:** mengubah warna, memotong, memutar, meregangkan, menambah bayangan/efek, atau menaruhnya di atas foto ramai.
-- **Logo cadangan PINTU** (kusen pintu + daun pintu terbuka) tidak dipakai saat ini, tetapi disimpan: simbol `#logo-pintu` di `partials/icons.html`, berkas `assets/img/logo-pintu.svg`, dan `assets/img/favicon.svg`. Cara memasangnya kembali ada sebagai komentar di `partials/header.html`.
+- **Logo PINTU (B1 Ruang, D-104):** dua busur yang membentuk pintu dan satu titik gagang, berkas di `assets/img/pintu-b1/`. Logo *ringkas* dipakai di navbar (30px), kaki halaman (44px), Login (36px), dashboard, dan Ikhtisar; lebar paling sedikit 112px. Berwarna di latar terang, putih di latar gelap. Favicon dan ikon aplikasi dari simbol yang sama.
+- **Aturan logo PINTU:** ruang aman ¼ lebar simbol; jangan meregangkan, memutar, mengganti warna, menghilangkan titik gagang, atau menutup ruang pintu. Aturan lengkap di `/design-system#logo`.
+- **Lambang Provinsi Nusa Tenggara Timur** (`assets/img/lambang-ntt.png`, PNG transparan 1020×1081; turunan web `lambang-ntt-96/192/360.webp`) tampil di pembuka Beranda sebagai tanda instansi, 92–116px, paling kecil 24px. Lambang dan logo PINTU tidak dilebur menjadi satu gambar.
+- **Larangan lambang:** mengubah warna, memotong, memutar, meregangkan, menambah bayangan/efek, atau menaruhnya di atas foto ramai.
 
 ### 6.5 Komponen
 
@@ -188,7 +187,7 @@ Navbar notch di tepi atas + dropdown gelap + ikon Login Pegawai · tombol (dark,
 | Hero minimal 56px | Minimal 36px di layar sempit (skala cair `4.6vw + 22px`) | Kata bahasa Indonesia lebih panjang; headline tetap tiga baris di 320px dan tanpa gulir horizontal. |
 | Angka metrik tabular | Proporsional untuk angka besar, tabular untuk kolom | Angka besar tabular terlihat renggang; kolom tetap rata. |
 | Tidak ada warna status | Hijau/kuning/merah dengan ikon + label | Dibutuhkan untuk status loket, jatuh tempo, cek fisik. |
-| Maskot | **Lambang Provinsi NTT** sebagai logo utama (navbar, hero, footer, login, dashboard, favicon). Logo PINTU disimpan sebagai logo cadangan. | Instansi pemerintah memakai lambang resmi; nama portal PINTU cukup ditulis sebagai teks di sebelah lambang. |
+| Maskot | **Logo PINTU** (B1 Ruang, D-104) di navbar, kaki halaman, Login, dashboard, dan favicon; **lambang Provinsi NTT** di pembuka Beranda. | Logo menjadi pengenal portal, lambang resmi menunjukkan instansinya. |
 
 ---
 
@@ -291,7 +290,7 @@ Sejak 13 Oktober 2026 seluruh proyek adalah satu aplikasi Laravel ([D-002](decis
 │   ├── css/components.css    ← komponen
 │   ├── css/pages.css         ← pola halaman
 │   ├── js/main.js            ← interaksi, login pegawai + CONFIG konten dinamis
-│   └── img/                  ← lambang NTT (logo utama), favicon, logo cadangan PINTU
+│   └── img/                  ← logo PINTU dan favicon (`pintu-b1/`), lambang NTT
 ├── public/build/             ← hasil build dashboard (dibuat saat deploy)
 ├── app/, routes/, database/  ← Laravel: rute halaman, API, model
 ├── scripts/sync-partials.mjs

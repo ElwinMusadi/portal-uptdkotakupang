@@ -30,7 +30,7 @@ class PublicAgencyAppControllerTest extends TestCase
 
         $response->assertOk()
             ->assertJsonPath('aplikasi.*.nama', ['PINTU', 'SIMPEL', 'PRO NTT', 'SIKAP', 'SIPAS', 'Tilang / Razia'])
-            ->assertJsonPath('aplikasi.0.logo', asset('assets/img/aplikasi/pintu-240.webp'))
+            ->assertJsonPath('aplikasi.0.logo', asset('assets/img/aplikasi/pintu-b1-240.webp'))
             ->assertJsonPath('aplikasi.1', [
                 'nama' => 'SIMPEL',
                 'namaLengkap' => 'Sistem Informasi Pelayanan',

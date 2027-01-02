@@ -176,9 +176,11 @@ Jam loket dan rotasi Samsat Keliling ada di objek `CONFIG` pada `public/assets/j
 
 ## Logo
 
-Logo utama adalah **Lambang Provinsi Nusa Tenggara Timur** (`public/assets/img/lambang-ntt.png` dan turunan `lambang-ntt-*.webp`). Aturan pemakaian ada di seksi *Logo & lambang* pada halaman `/design-system`.
+Logo PINTU adalah **B1 Ruang** ([D-104](docs/decisions.md)): pintu yang terbentuk dari dua busur, dengan titik sebagai gagangnya. Berkasnya di `public/assets/img/pintu-b1/` (susunan lengkap, ringkas, vertikal, simbol, tulisan, favicon, dan ikon aplikasi). Logo pengganti perlu folder baru, karena gambar tidak diberi `?v=`.
 
-Logo PINTU (pintu terbuka) **disimpan sebagai logo cadangan** dan tidak tampil saat ini: simbol `#logo-pintu` di `resources/views/portal/partials/icons.html`, berkas `public/assets/img/logo-pintu.svg` dan `public/assets/img/favicon.svg`.
+Lambang Provinsi Nusa Tenggara Timur (`public/assets/img/lambang-ntt.png` dan turunan `lambang-ntt-*.webp`) tampil di pembuka Beranda sebagai tanda instansi. Aturan pemakaian keduanya ada di seksi *Logo & lambang* pada halaman `/design-system`.
+
+Kaki halaman memuat kredit pengembang, [ELWINLABS](https://elwinlabs.dev).
 
 ## Tipografi
 

@@ -7,9 +7,11 @@
   <meta name="description" content="Halaman yang Anda cari tidak tersedia.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#F7F6F2">
-  <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
-  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-  <link rel="icon" href="assets/img/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="icon" href="assets/img/pintu-b1/favicon-16.png" type="image/png" sizes="16x16">
+  <link rel="icon" href="assets/img/pintu-b1/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="assets/img/pintu-b1/ikon-192.png" type="image/png" sizes="192x192">
+  <link rel="icon" href="assets/img/pintu-b1/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/pintu-b1/apple-touch-icon.png">
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/components.css">
@@ -21,11 +23,6 @@
 <body id="top" data-page="404">
 <!-- @icons -->
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <!-- Logo PINTU: kusen pintu melengkung + daun pintu terbuka (cahaya informasi) -->
-  <symbol id="logo-pintu" viewBox="0 0 32 32">
-    <path fill="currentColor" fill-rule="evenodd" d="M5 30V14.5C5 8.15 9.92 3 16 3s11 5.15 11 11.5V30H5Zm4.5 0V14.75c0-3.73 2.91-6.75 6.5-6.75s6.5 3.02 6.5 6.75V30h-13Z"/>
-    <path style="fill: var(--mark-leaf, #2B63F6)" d="M9.5 15.2 17.2 18v13.4L9.5 30V15.2Z"/>
-  </symbol>
   <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
   <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
@@ -113,9 +110,8 @@
 <a class="skip-link" href="#main">Lewati ke konten utama</a>
 <header class="nav-wrap">
   <nav class="nav" aria-label="Navigasi utama">
-    <a class="nav__brand" href="index.html" aria-label="PINTU Samsat Kota Kupang — Beranda">
-      <img class="nav__logo" src="assets/img/logo-pintu-nav-putih.png" alt="" width="1107" height="361">
-      <!-- Logo cadangan PINTU (simpan): <svg class="mark" aria-hidden="true"><use href="#logo-pintu"/></svg> -->
+    <a class="nav__brand" href="index.html" aria-label="PINTU, beranda">
+      <img class="nav__logo" src="assets/img/pintu-b1/ringkas-putih.svg" alt="" width="388" height="100">
     </a>
     <ul class="nav__links">
       <li class="nav__item has-menu" data-group="profil">
@@ -223,7 +219,7 @@
     <div class="footer__info">
       <div>
         <a class="footer__brand" href="index.html">
-          <img class="footer__logo" src="assets/img/logo-pintu-lockup.png" alt="PINTU, Portal Informasi dan Pelayanan UPTD Pendapatan Daerah Wilayah Kota Kupang" width="1107" height="361">
+          <img class="footer__logo" src="assets/img/pintu-b1/ringkas-utama.svg" alt="PINTU, Portal Informasi dan Pelayanan UPTD Pendapatan Daerah Wilayah Kota Kupang" width="388" height="100">
         </a>
         <p class="micro muted" style="margin-top:16px;max-width:34ch" data-situs-deskripsi>Unit Pelaksana Teknis Daerah pada Badan Pendapatan dan Aset Daerah Provinsi Nusa Tenggara Timur. Kantor bersama Samsat Kota Kupang.</p>
       </div>
@@ -265,6 +261,7 @@
         <li><a href="design-system.html">Design System</a></li>
       </ul>
     </div>
+    <p class="footer__dev" lang="en">Development by <a href="https://elwinlabs.dev" target="_blank" rel="noopener"><img class="footer__dev-logo" src="assets/img/elwinlabs/wordmark-latar-terang.svg" alt="ELWINLABS" width="95" height="10"></a></p>
   </div>
 </footer>
 <div class="toast" role="status" aria-live="polite" id="toast"></div>

@@ -30,18 +30,20 @@ class BuildThemeStylesheet
 
     /**
      * What the portal's dark mode changes beyond its variables: the footer's
-     * logo in white. The other logos sit on white badges.
+     * PINTU logo in white and the developer's wordmark for a dark background
+     * (D-104). The other logos sit on white badges.
      */
     private const string DARK_RULES = <<<'CSS'
-        .footer__logo { content: url("/assets/img/logo-pintu-lockup-putih.png"); }
+        .footer__logo { content: url("/assets/img/pintu-b1/ringkas-putih.svg"); }
+        .footer__dev-logo { content: url("/assets/img/elwinlabs/wordmark-latar-gelap.svg"); }
 
         CSS;
 
     /**
-     * The logo of a light navbar (Irisan 8): the dark one.
+     * The logo of a light navbar (Irisan 8): the coloured one.
      */
     private const string LIGHT_NAVBAR_RULES = <<<'CSS'
-        .nav__logo { content: url("/assets/img/logo-pintu-nav.png"); }
+        .nav__logo { content: url("/assets/img/pintu-b1/ringkas-utama.svg"); }
 
         CSS;
 

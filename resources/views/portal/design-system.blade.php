@@ -6,9 +6,11 @@
   <title>Design System — PINTU UPTD Pendapatan Daerah Wilayah Kota Kupang</title>
   <meta name="description" content="Panduan hidup design system PINTU: prinsip, token warna, tipografi, spasi, komponen, gerak, dan aksesibilitas.">
   <meta name="theme-color" content="#F7F6F2">
-  <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
-  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-  <link rel="icon" href="assets/img/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="icon" href="assets/img/pintu-b1/favicon-16.png" type="image/png" sizes="16x16">
+  <link rel="icon" href="assets/img/pintu-b1/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="assets/img/pintu-b1/ikon-192.png" type="image/png" sizes="192x192">
+  <link rel="icon" href="assets/img/pintu-b1/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/pintu-b1/apple-touch-icon.png">
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/components.css">
@@ -20,11 +22,6 @@
 <body id="top" data-page="design-system">
 <!-- @icons -->
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <!-- Logo PINTU: kusen pintu melengkung + daun pintu terbuka (cahaya informasi) -->
-  <symbol id="logo-pintu" viewBox="0 0 32 32">
-    <path fill="currentColor" fill-rule="evenodd" d="M5 30V14.5C5 8.15 9.92 3 16 3s11 5.15 11 11.5V30H5Zm4.5 0V14.75c0-3.73 2.91-6.75 6.5-6.75s6.5 3.02 6.5 6.75V30h-13Z"/>
-    <path style="fill: var(--mark-leaf, #2B63F6)" d="M9.5 15.2 17.2 18v13.4L9.5 30V15.2Z"/>
-  </symbol>
   <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
   <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
@@ -112,9 +109,8 @@
 <a class="skip-link" href="#main">Lewati ke konten utama</a>
 <header class="nav-wrap">
   <nav class="nav" aria-label="Navigasi utama">
-    <a class="nav__brand" href="index.html" aria-label="PINTU Samsat Kota Kupang — Beranda">
-      <img class="nav__logo" src="assets/img/logo-pintu-nav-putih.png" alt="" width="1107" height="361">
-      <!-- Logo cadangan PINTU (simpan): <svg class="mark" aria-hidden="true"><use href="#logo-pintu"/></svg> -->
+    <a class="nav__brand" href="index.html" aria-label="PINTU, beranda">
+      <img class="nav__logo" src="assets/img/pintu-b1/ringkas-putih.svg" alt="" width="388" height="100">
     </a>
     <ul class="nav__links">
       <li class="nav__item has-menu" data-group="profil">
@@ -212,7 +208,7 @@
     <ol class="crumbs" role="list"><li><a href="index.html">Beranda</a></li><li aria-current="page">Design System</li></ol>
     <div class="page-hero--split">
       <div>
-        <p class="eyebrow">Design system PINTU · v1.0 · Oktober 2026</p>
+        <p class="eyebrow">Design system PINTU · v1.1 · Januari 2027</p>
         <h1 class="h-display">Tenang di permukaan. <span class="tone">Tegas di aturan.</span></h1>
       </div>
       <p class="lead">Bahasa desain editorial yang hangat: SF Pro Display semibold untuk headline dan angka besar, SF Pro Text untuk teks dan UI, dan satu warna aksen untuk aksi.</p>
@@ -238,40 +234,86 @@
   <!-- Logo & lambang -->
   <section class="ds-section" id="logo">
     <div class="container">
-      <div class="ds-head"><div><p class="eyebrow">02 · Logo &amp; lambang</p><h2 class="h2" style="margin-top:16px">Lambang daerah di depan. <span class="tone">Nama portal di sampingnya.</span></h2></div><p class="body">Logo utama adalah Lambang Provinsi Nusa Tenggara Timur. Nama portal PINTU ditulis sebagai teks di sebelahnya, tidak dilebur menjadi satu gambar.</p></div>
-      <div class="specimen-grid specimen-grid--3">
+      <div class="ds-head"><div><p class="eyebrow">02 · Logo &amp; lambang</p><h2 class="h2" style="margin-top:16px">Pintu yang terbentuk dari ruang. <span class="tone">Titik kecil menjadi gagangnya.</span></h2></div><p class="body">Logo PINTU bernama B1 Ruang. Dua busur membingkai ruang kosong yang terbuka sampai ke bawah, lalu satu titik membuat ruang itu terbaca sebagai pintu. Warga yang mencari informasi tahu tempat untuk memulai dan langkah sesudahnya.</p></div>
+
+      <div class="logo-utama">
+        <div class="logo-latar logo-latar--terang">
+          <img src="assets/img/pintu-b1/lengkap-utama.svg" alt="Logo lengkap PINTU: simbol pintu, tulisan PINTU, Portal Informasi dan Pelayanan, UPTD Pendapatan Daerah Wilayah Kota Kupang" width="327" height="100">
+        </div>
+        <ol class="logo-makna" role="list">
+          <li><strong>Busur luar</strong><span>Bingkai biru menyatukan informasi dan pelayanan dalam satu tempat yang mudah dikenali.</span></li>
+          <li><strong>Ruang pintu</strong><span>Bagian tengah terbuka sampai ke bawah: akses warga dari mencari informasi menuju layanan.</span></li>
+          <li><strong>Titik gagang</strong><span>Petunjuk untuk bertindak. Setelah membaca, warga tahu cara memeriksa syarat atau memilih lokasi.</span></li>
+        </ol>
+      </div>
+
+      <p class="smallcaps" style="margin:40px 0 12px">Susunan</p>
+      <div class="logo-grid">
+        <figure><div class="logo-latar logo-latar--terang"><img src="assets/img/pintu-b1/ringkas-utama.svg" alt="Logo ringkas PINTU" width="388" height="100" style="width:194px"></div><figcaption><strong>Ringkas</strong><span>Navigasi dan ruang mendatar. Nama instansi ditulis sebagai teks halaman.</span></figcaption></figure>
+        <figure><div class="logo-latar logo-latar--terang"><img src="assets/img/pintu-b1/vertikal-utama.svg" alt="Logo vertikal PINTU" width="178" height="163" style="width:116px"></div><figcaption><strong>Vertikal</strong><span>Bidang sempit atau hampir persegi.</span></figcaption></figure>
+        <figure><div class="logo-latar logo-latar--terang"><img src="assets/img/pintu-b1/simbol-utama.svg" alt="Simbol PINTU" width="100" height="100" style="width:96px"></div><figcaption><strong>Simbol</strong><span>Ikon dan avatar yang punya label.</span></figcaption></figure>
+        <figure><div class="logo-latar logo-latar--terang"><img src="assets/img/pintu-b1/wordmark-utama.svg" alt="Tulisan PINTU" width="426" height="102" style="width:160px"></div><figcaption><strong>Tulisan PINTU</strong><span>Saat simbol sudah tampil terpisah.</span></figcaption></figure>
+      </div>
+
+      <p class="smallcaps" style="margin:40px 0 12px">Warna menurut latar</p>
+      <div class="logo-grid">
+        <figure><div class="logo-latar logo-latar--terang"><img src="assets/img/pintu-b1/ringkas-utama.svg" alt="" width="388" height="100" style="width:155px"></div><figcaption><strong>Utama</strong><span>Latar putih dan kertas terang.</span></figcaption></figure>
+        <figure><div class="logo-latar" style="background:#131D30"><img src="assets/img/pintu-b1/ringkas-putih.svg" alt="" width="388" height="100" style="width:155px"></div><figcaption><strong>Putih</strong><span>Latar biru tua, navbar, dan mode gelap.</span></figcaption></figure>
+        <figure><div class="logo-latar" style="background:#2561F5"><img src="assets/img/pintu-b1/ringkas-putih.svg" alt="" width="388" height="100" style="width:155px"></div><figcaption><strong>Putih</strong><span>Latar biru PINTU, termasuk ikon aplikasi.</span></figcaption></figure>
+        <figure><div class="logo-latar logo-latar--terang"><img src="assets/img/pintu-b1/ringkas-hitam.svg" alt="" width="388" height="100" style="width:155px"></div><figcaption><strong>Hitam</strong><span>Cetak satu warna di kertas putih.</span></figcaption></figure>
+      </div>
+
+      <div class="specimen-grid" style="margin-top:40px">
+        <div class="specimen specimen--paper">
+          <p class="specimen__label">Ruang aman</p>
+          <div class="logo-aman"><div class="logo-aman__batas"><img src="assets/img/pintu-b1/ringkas-utama.svg" alt="Logo ringkas PINTU dengan batas ruang aman" width="388" height="100"></div></div>
+          <p class="micro muted">Sisakan sedikitnya ¼ lebar simbol di tiap sisi. Simbol 40px berarti 10px. Untuk tulisan PINTU saja, sisakan setengah tinggi huruf I.</p>
+        </div>
+        <div class="specimen specimen--paper">
+          <p class="specimen__label">Ikon</p>
+          <div class="emblem-sizes">
+            <figure><img src="assets/img/pintu-b1/ikon-aplikasi.svg" alt="" width="88" height="88"><figcaption>Aplikasi · 180–512</figcaption></figure>
+            <figure><span class="logo-tab"><img src="assets/img/pintu-b1/favicon-32.png" alt="" width="32" height="32"></span><figcaption>Tab · 32</figcaption></figure>
+            <figure><span class="logo-tab"><img src="assets/img/pintu-b1/favicon-16.png" alt="" width="16" height="16"></span><figcaption>Tab · 16</figcaption></figure>
+          </div>
+          <p class="micro muted">Tab peramban memakai <code class="ds-code">favicon.svg</code>, yang menjadi putih di peramban bertema gelap. Pada 16 dan 24px titik gagang dibesarkan dari 8 ke 10 unit agar tetap terlihat.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="margin-top:16px">
+        <table class="table">
+          <thead><tr><th scope="col">Susunan</th><th scope="col">Layar, paling kecil</th><th scope="col">Cetak, paling kecil</th><th scope="col">Dipakai di PINTU</th><th scope="col">Berkas</th></tr></thead>
+          <tbody>
+            <tr><td>Lengkap</td><td class="num">600px</td><td class="num">120 mm</td><td>Sampul dan dokumen pengenalan</td><td><code class="ds-code">lengkap-utama.svg</code></td></tr>
+            <tr><td>Ringkas</td><td class="num">112px</td><td class="num">25 mm</td><td>Navbar, kaki halaman, Login Pegawai, dashboard, Ikhtisar</td><td><code class="ds-code">ringkas-utama.svg</code> <code class="ds-code">ringkas-putih.svg</code> <code class="ds-code">ringkas-hitam.svg</code></td></tr>
+            <tr><td>Vertikal</td><td class="num">80px</td><td class="num">18 mm</td><td>Materi sosialisasi</td><td><code class="ds-code">vertikal-utama.svg</code></td></tr>
+            <tr><td>Simbol</td><td class="num">32px</td><td class="num">8 mm</td><td>Ikon aplikasi, Aplikasi &amp; Situs</td><td><code class="ds-code">simbol-utama.svg</code> <code class="ds-code">simbol-putih.svg</code></td></tr>
+            <tr><td>Tulisan PINTU</td><td class="num">84px</td><td class="num">18 mm</td><td>Materi sosialisasi</td><td><code class="ds-code">wordmark-utama.svg</code></td></tr>
+            <tr><td>Ikon tab</td><td class="num">16px</td><td>Khusus layar</td><td>Tab peramban di semua halaman</td><td><code class="ds-code">favicon.svg</code> <code class="ds-code">favicon-16.png</code> <code class="ds-code">favicon-32.png</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="micro muted" style="margin-top:12px">Semua berkas ada di folder <code class="ds-code">assets/img/pintu-b1</code>. Ukuran adalah lebar logo tanpa ruang aman.</p>
+
+      <div class="do-dont" style="margin-top:24px">
+        <div class="is-do"><h3><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg>Lakukan</h3><ul><li>Pakai berkas asli dari folder <code class="ds-code">assets/img/pintu-b1</code>.</li><li>Atur satu sisi saja; sisi lainnya mengikuti proporsi asli.</li><li>Pilih versi utama di latar terang dan versi putih di latar gelap.</li><li>Ganti ke logo ringkas bila logo lengkap lebih sempit dari 600px, lalu tulis nama instansi sebagai teks.</li><li>Beri nama akses “PINTU, beranda” bila logo menjadi tautan ke beranda.</li></ul></div>
+        <div class="is-dont"><h3><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Jangan</h3><ul><li>Meregangkan, memutar, atau mengganti warna logo. Warna tema situs tidak mengubah logo.</li><li>Menghilangkan titik gagang atau menutup ruang pintu.</li><li>Menaruhnya di latar berkontras rendah, foto, atau pola ramai.</li><li>Mengulang simbol di dekat logo yang sudah memuatnya.</li><li>Mengetik ulang tulisan PINTU dengan huruf lain.</li></ul></div>
+      </div>
+
+      <div class="lambang-daerah">
         <div class="specimen specimen--paper center">
-          <p class="specimen__label">Logo utama</p>
+          <p class="specimen__label">Lambang daerah</p>
           <img class="emblem" src="assets/img/lambang-ntt-360.webp" alt="Lambang Provinsi Nusa Tenggara Timur" width="151" height="160" style="height:160px;margin:8px auto">
           <p class="micro muted">Lambang Provinsi NTT · PNG transparan 1020×1081<br><code class="ds-code">assets/img/lambang-ntt.png</code></p>
         </div>
         <div class="specimen specimen--paper">
-          <p class="specimen__label">Lockup navbar (latar gelap)</p>
-          <span class="nav nav--static" style="max-width:240px;margin:0"><span class="nav__brand"><img class="nav__logo" src="assets/img/logo-pintu-nav-putih.png" alt="" width="1107" height="361"></span></span>
-          <p class="specimen__label" style="margin-top:8px">Lockup footer (latar terang)</p>
-          <span class="footer__brand"><img class="footer__logo" src="assets/img/logo-pintu-lockup.png" alt="PINTU, Portal Informasi dan Pelayanan UPTD Pendapatan Daerah Wilayah Kota Kupang" width="1107" height="361"></span>
-        </div>
-        <div class="specimen specimen--paper">
-          <p class="specimen__label">Ukuran di layar</p>
+          <h3 class="h3">Lambang Provinsi NTT. <span class="tone">Mendampingi, tidak dilebur.</span></h3>
+          <p class="small muted">Lambang daerah tampil di pembuka Beranda sebagai tanda instansi. Logo PINTU adalah nama portalnya. Keduanya berdiri sendiri dengan ruang aman masing-masing.</p>
           <div class="emblem-sizes">
             <figure><img class="emblem" src="assets/img/lambang-ntt-360.webp" alt="" width="109" height="116" style="height:116px"><figcaption>Hero · 92–116</figcaption></figure>
-            <figure><img class="emblem" src="assets/img/lambang-ntt-192.webp" alt="" width="42" height="44" style="height:44px"><figcaption>Footer · 44</figcaption></figure>
-            <figure><img class="emblem" src="assets/img/lambang-ntt-96.webp" alt="" width="29" height="31" style="height:31px"><figcaption>Navbar · 31</figcaption></figure>
             <figure><img class="emblem" src="assets/img/lambang-ntt-96.webp" alt="" width="23" height="24" style="height:24px"><figcaption>Minimum · 24</figcaption></figure>
           </div>
-          <p class="micro muted">Atur tinggi saja; lebar mengikuti proporsi asli.</p>
-        </div>
-      </div>
-      <div class="do-dont" style="margin-top:16px">
-        <div class="is-do"><h3><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg>Lakukan</h3><ul><li>Pakai berkas asli <code class="ds-code">lambang-ntt*.webp/png</code> dari folder <code class="ds-code">assets/img</code>.</li><li>Jaga proporsi: atur tinggi, biarkan lebar otomatis.</li><li>Sisakan ruang kosong minimal ¼ lebar lambang di sekelilingnya.</li><li>Letakkan di atas kertas, putih, atau tinta. Bingkai putih lambang menjaga keterbacaan di latar gelap.</li><li>Tinggi minimal 24px di layar.</li></ul></div>
-        <div class="is-dont"><h3><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Jangan</h3><ul><li>Mengubah warna atau membuatnya monokrom tanpa ketentuan resmi.</li><li>Memotong, memutar, memiringkan, atau meregangkan.</li><li>Menambah bayangan, garis tepi, efek, atau animasi.</li><li>Menaruhnya di atas foto ramai atau di dalam bentuk lain.</li><li>Melebur lambang dengan logo lain menjadi satu gambar.</li></ul></div>
-      </div>
-      <div class="card--sunken logo-reserve">
-        <span class="app-tile"><svg class="mark" aria-hidden="true"><use href="#logo-pintu"/></svg></span>
-        <div>
-          <p class="smallcaps">Logo cadangan · tidak dipakai saat ini</p>
-          <h3 class="h3" style="margin-top:10px">PINTU. <span class="tone">Pintu yang terbuka.</span></h3>
-          <p class="small muted" style="margin-top:8px;max-width:62ch">Disimpan untuk penggunaan mendatang, misalnya aplikasi atau materi sosialisasi. Tersedia sebagai simbol <code class="ds-code">#logo-pintu</code> di <code class="ds-code">partials/icons.html</code> dan berkas <code class="ds-code">assets/img/logo-pintu.svg</code>. Cara memasangnya kembali di navbar tertulis sebagai komentar di <code class="ds-code">partials/header.html</code>.</p>
+          <ul class="lambang-daerah__aturan"><li>Pakai berkas asli <code class="ds-code">lambang-ntt*.webp/png</code>; atur tinggi, lebar mengikuti.</li><li>Sisakan ruang kosong minimal ¼ lebar lambang di sekelilingnya.</li><li>Jangan mengubah warna, memotong, memutar, atau menambah bayangan dan efek.</li><li>Jangan menaruhnya di foto ramai atau menyatukannya dengan logo lain menjadi satu gambar.</li></ul>
         </div>
       </div>
     </div>
@@ -281,7 +323,13 @@
   <section class="ds-section" id="warna">
     <div class="container">
       <div class="ds-head"><div><p class="eyebrow">03 · Warna</p><h2 class="h2" style="margin-top:16px">Kertas hangat. <span class="tone">Tinta biru-hitam.</span></h2></div><p class="body">Chrome halaman selalu terang. Blok gelap hanya muncul di dalam mockup produk dan papan informasi.</p></div>
-      <p class="smallcaps" style="margin-bottom:12px">Kertas &amp; tinta</p>
+      <p class="smallcaps" style="margin-bottom:12px">Warna logo</p>
+      <div class="swatches">
+        <div class="swatch"><div class="swatch__chip" style="background:#2561F5;color:#fff">Aa</div><div class="swatch__body"><strong>Biru PINTU</strong><code>#2561F5 · 37 97 245</code><span>Busur luar, ikon aplikasi · 5,11:1 di atas putih</span></div></div>
+        <div class="swatch"><div class="swatch__chip" style="background:#131D30;color:#fff">Aa</div><div class="swatch__body"><strong>Biru tua</strong><code>#131D30 · 19 29 48</code><span>Kusen, gagang, tulisan · 16,85:1 di atas putih</span></div></div>
+      </div>
+      <p class="micro muted" style="margin-top:12px">Hanya untuk logo dan materinya. Warna halaman memakai token di bawah, yang bisa diganti tema; logo tetap.</p>
+      <p class="smallcaps" style="margin:28px 0 12px">Kertas &amp; tinta</p>
       <div class="swatches">
         <div class="swatch"><div class="swatch__chip" style="background:#F7F6F2">Aa</div><div class="swatch__body"><strong>Paper</strong><code>--paper · #F7F6F2</code><span>Latar halaman</span></div></div>
         <div class="swatch"><div class="swatch__chip" style="background:#EFEDE6">Aa</div><div class="swatch__body"><strong>Paper 2</strong><code>--paper-2 · #EFEDE6</code><span>Kartu media, kanvas</span></div></div>
@@ -361,7 +409,7 @@
       <div class="specimen specimen--sunken" style="margin-bottom:16px">
         <p class="specimen__label">Navbar pil mengambang</p>
         <nav class="nav nav--static" aria-label="Contoh navbar">
-          <span class="nav__brand"><img class="nav__logo" src="assets/img/logo-pintu-nav-putih.png" alt="" width="1107" height="361"></span>
+          <span class="nav__brand"><img class="nav__logo" src="assets/img/pintu-b1/ringkas-putih.svg" alt="" width="388" height="100"></span>
           <ul class="nav__links"><li><span class="nav__link">Profil</span></li><li><span class="nav__link">Layanan</span></li><li><span class="nav__link">Jadwal</span></li><li><span class="nav__link">Informasi</span></li><li><span class="nav__link">Kontak &amp; Pengaduan</span></li></ul>
           <span class="nav__icon-btn" title="Login Pegawai"><svg class="i" aria-hidden="true"><use href="#i-log-in"/></svg></span><span class="btn btn--light btn--sm nav__cta">Cek Persyaratan</span>
         </nav>
@@ -440,7 +488,7 @@
         <table class="table">
           <thead><tr><th scope="col">Pola referensi</th><th scope="col">Adaptasi PINTU</th><th scope="col">Halaman</th></tr></thead>
           <tbody>
-            <tr><td>Navbar pil mengambang</td><td>Lambang + “PINTU / Samsat Kota Kupang”, 5 menu, ikon Login Pegawai, CTA “Cek Persyaratan”; lebar mengikuti isi</td><td>Semua</td></tr>
+            <tr><td>Navbar pil mengambang</td><td>Logo ringkas PINTU, 5 menu, ikon Login Pegawai, CTA “Cek Persyaratan”; lebar mengikuti isi</td><td>Semua</td></tr>
             <tr><td>Hero maskot + 2 baris headline</td><td>Lambang Provinsi NTT di tengah, headline dua nada, mikrokopi “tanpa perantara”</td><td>Beranda</td></tr>
             <tr><td>Media produk besar + caption</td><td>Papan layanan hari ini: antrean, Samsat Keliling, status loket langsung</td><td>Beranda</td></tr>
             <tr><td>Tab bernomor + kartu tangkapan layar</td><td>Layanan utama dengan checklist berkas interaktif</td><td>Beranda</td></tr>
@@ -478,7 +526,7 @@
       <div class="ds-head"><div><p class="eyebrow">09 · Aksesibilitas &amp; larangan</p><h2 class="h2" style="margin-top:16px">Bisa dibaca semua orang. <span class="tone">Di layar apa pun.</span></h2></div><p class="body">Target WCAG 2.2 AA. Teks pendukung memakai <code class="ds-code">--text-2</code>, bukan abu-abu referensi, agar lolos kontras 4,5:1.</p></div>
       <div class="do-dont">
         <div class="is-do"><h3><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg>Lakukan</h3><ul><li>Gunakan bahasa Indonesia baku yang singkat; satu kalimat, satu gagasan.</li><li>Sertakan ikon + label pada setiap status.</li><li>Pastikan semua kontrol bisa dipakai dengan papan ketik dan terlihat fokusnya.</li><li>Cantumkan tanggal pemutakhiran dan sumber informasi.</li><li>Uji di lebar 360px tanpa gulir horizontal.</li></ul></div>
-        <div class="is-dont"><h3><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Jangan</h3><ul><li>Memakai biru untuk latar atau dekorasi.</li><li>Menaruh blok gelap besar di chrome halaman di luar mockup.</li><li>Memakai abu-abu <code class="ds-code">--gray</code> untuk teks di bawah 24px.</li><li>Mengubah atau menempelkan efek pada lambang daerah.</li><li>Menerbitkan data contoh tanpa verifikasi petugas.</li></ul></div>
+        <div class="is-dont"><h3><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Jangan</h3><ul><li>Memakai biru untuk latar atau dekorasi.</li><li>Menaruh blok gelap besar di chrome halaman di luar mockup.</li><li>Memakai abu-abu <code class="ds-code">--gray</code> untuk teks di bawah 24px.</li><li>Mengubah atau menempelkan efek pada logo PINTU dan lambang daerah.</li><li>Menerbitkan data contoh tanpa verifikasi petugas.</li></ul></div>
       </div>
     </div>
   </section>
@@ -490,7 +538,7 @@
     <div class="footer__info">
       <div>
         <a class="footer__brand" href="index.html">
-          <img class="footer__logo" src="assets/img/logo-pintu-lockup.png" alt="PINTU, Portal Informasi dan Pelayanan UPTD Pendapatan Daerah Wilayah Kota Kupang" width="1107" height="361">
+          <img class="footer__logo" src="assets/img/pintu-b1/ringkas-utama.svg" alt="PINTU, Portal Informasi dan Pelayanan UPTD Pendapatan Daerah Wilayah Kota Kupang" width="388" height="100">
         </a>
         <p class="micro muted" style="margin-top:16px;max-width:34ch" data-situs-deskripsi>Unit Pelaksana Teknis Daerah pada Badan Pendapatan dan Aset Daerah Provinsi Nusa Tenggara Timur. Kantor bersama Samsat Kota Kupang.</p>
       </div>
@@ -532,6 +580,7 @@
         <li><a href="design-system.html">Design System</a></li>
       </ul>
     </div>
+    <p class="footer__dev" lang="en">Development by <a href="https://elwinlabs.dev" target="_blank" rel="noopener"><img class="footer__dev-logo" src="assets/img/elwinlabs/wordmark-latar-terang.svg" alt="ELWINLABS" width="95" height="10"></a></p>
   </div>
 </footer>
 <div class="toast" role="status" aria-live="polite" id="toast"></div>
