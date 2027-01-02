@@ -25,8 +25,8 @@ use Illuminate\Support\Facades\DB;
 class PotentialImportController extends Controller
 {
     /**
-     * The import Pemetaan PKB shows, or null before the first one, and how
-     * many rows of data replaced or deleted are still to be removed.
+     * The import Pemetaan PKB shows, or null before the first one, and about
+     * how many rows of data replaced or deleted are still to be removed.
      */
     public function show(ImportPotentialVehicles $import): JsonResponse
     {
@@ -96,12 +96,13 @@ class PotentialImportController extends Controller
     }
 
     /**
-     * Remove a batch of rows of data replaced or deleted; the dashboard asks
-     * again until none are left.
+     * Remove a few batches of rows of data replaced or deleted; the dashboard
+     * asks again until none are left, after a while when told to wait (an
+     * import receiving its parts, or another removal running).
      */
     public function purge(ImportPotentialVehicles $import): JsonResponse
     {
-        return response()->json(['sisa' => $import->purge()]);
+        return response()->json($import->purge());
     }
 
     /**

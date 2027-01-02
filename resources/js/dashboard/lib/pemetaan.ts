@@ -7,6 +7,7 @@
  */
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
 
+import { ApiError } from "@/lib/api/client"
 import { mintaServer } from "@/lib/api/http"
 
 import { bacaBerkasPotensi, KOLOM_POTENSI } from "./berkas-potensi"
@@ -158,7 +159,7 @@ export const BATAS_SASARAN = 200
 
 const KUNCI = ["pemetaan"] as const
 
-/** Data yang tampil sekarang, dan baris data lama (yang sudah digantikan atau dihapus) yang belum terhapus di server */
+/** Data yang tampil sekarang, dan perkiraan baris data lama (yang sudah digantikan atau dihapus) yang belum terhapus di server */
 export interface KeadaanImpor {
   impor: ImporPotensi | null
   sisaDataLama: number
@@ -171,22 +172,69 @@ export function useImporPotensi() {
   })
 }
 
+/** Jeda sebelum bertanya lagi saat server meminta menunggu: impor sedang menerima bagian, atau penghapusan lain masih berjalan */
+const JEDA_TUNGGU_MS = 15_000
+/** Jeda sebelum mencoba lagi permintaan yang gagal sementara, dikalikan urutan percobaannya */
+const JEDA_ULANG_MS = 10_000
+/** Percobaan terbanyak untuk satu permintaan yang gagal sementara */
+const BATAS_PERCOBAAN = 4
+
+/** Gagal sementara (server tidak terhubung, atau galat 5xx seperti 504) dan pantas dicoba lagi */
+function gagalSementara(e: unknown): boolean {
+  return e instanceof ApiError && (e.status === 0 || e.status >= 500)
+}
+
+function jeda(ms: number, sinyal?: AbortSignal): Promise<void> {
+  return new Promise((selesai, gagal) => {
+    if (sinyal?.aborted) return gagal(new DOMException("Dibatalkan", "AbortError"))
+    const batal = () => {
+      clearTimeout(waktu)
+      gagal(new DOMException("Dibatalkan", "AbortError"))
+    }
+    const waktu = setTimeout(() => {
+      sinyal?.removeEventListener("abort", batal)
+      selesai()
+    }, ms)
+    sinyal?.addEventListener("abort", batal, { once: true })
+  })
+}
+
+/**
+ * Menjalankan permintaan dan mengulanginya setelah jeda bila gagal sementara.
+ * Server tetap menyelesaikan permintaan yang dijawab 504, jadi hanya
+ * permintaan yang aman dikirim dua kali yang diulang: bagian impor dan
+ * penghapusan data lama (D-103).
+ */
+async function denganUlang<T>(minta: () => Promise<T>, sinyal?: AbortSignal): Promise<T> {
+  for (let percobaan = 1; ; percobaan++) {
+    try {
+      return await minta()
+    } catch (e) {
+      if (percobaan >= BATAS_PERCOBAAN || !gagalSementara(e)) throw e
+      await jeda(JEDA_ULANG_MS * percobaan, sinyal)
+    }
+  }
+}
+
 let penghapusan: Promise<void> | null = null
 
 /**
  * Menghapus baris data lama di server sedikit demi sedikit (D-103): setiap
- * permintaan bekerja paling lama ±15 detik agar tidak melewati batas waktu
- * server (504), lalu melaporkan sisanya ke cache `impor`. Hanya satu
- * penghapusan berjalan sekaligus; pemanggil berikutnya menunggu yang sama.
+ * permintaan bekerja paling lama ±8 detik agar tidak melewati batas waktu
+ * server (504), lalu melaporkan perkiraan sisanya ke cache `impor`. Selama
+ * impor berjalan server meminta menunggu, dan permintaan yang gagal
+ * sementara dicoba lagi. Hanya satu penghapusan berjalan sekaligus;
+ * pemanggil berikutnya menunggu yang sama.
  */
 export function hapusDataLama(qc: QueryClient): Promise<void> {
   penghapusan ??= (async () => {
     try {
-      let sisa: number
-      do {
-        sisa = (await mintaServer<{ sisa: number }>("/api/pemetaan/impor/lama", "DELETE")).sisa
+      for (;;) {
+        const { sisa, tunggu } = await denganUlang(() => mintaServer<{ sisa: number; tunggu: boolean }>("/api/pemetaan/impor/lama", "DELETE"))
         qc.setQueryData<KeadaanImpor>([...KUNCI, "impor"], (lama) => (lama ? { ...lama, sisaDataLama: sisa } : lama))
-      } while (sisa > 0)
+        if (sisa === 0) return
+        if (tunggu) await jeda(JEDA_TUNGGU_MS)
+      }
     } finally {
       penghapusan = null
     }
@@ -300,8 +348,10 @@ export function useHapusPotensi() {
  * Lintasan kedua: mengumumkan impor, mengirim baris per bagian sesuai
  * urutan berkas, lalu menyelesaikannya. Impor yang selesai menggantikan data
  * sebelumnya; impor yang terhenti di tengah dibuang saat impor berikutnya
- * dimulai. Baris data yang digantikan atau dibuang lalu dihapus bertahap
- * oleh hapusDataLama (D-103).
+ * dimulai. Bagian yang gagal sementara (mis. 504) dikirim lagi: server
+ * menerima bagian terakhir yang sudah tersimpan tanpa menyimpannya dua kali.
+ * Baris data yang digantikan atau dibuang lalu dihapus bertahap oleh
+ * hapusDataLama (D-103).
  */
 export async function imporBerkasPotensi(
   berkas: File,
@@ -320,7 +370,8 @@ export async function imporBerkasPotensi(
   const kirim = async () => {
     if (bagian.length === 0) return
     if (sinyal?.aborted) throw new DOMException("Dibatalkan", "AbortError")
-    const hasil = await mintaServer<{ diterima: number }>(`/api/pemetaan/impor/${id}/baris`, "POST", { mulai: terkirim, baris: bagian })
+    const isi = { mulai: terkirim, baris: bagian }
+    const hasil = await denganUlang(() => mintaServer<{ diterima: number }>(`/api/pemetaan/impor/${id}/baris`, "POST", isi), sinyal)
     terkirim = hasil.diterima
     bagian = []
     kemajuan(terkirim)

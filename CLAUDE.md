@@ -28,7 +28,7 @@ Semuanya satu aplikasi Laravel di root repository, satu origin (D-002):
 
 | Perintah | Kegunaan |
 |---|---|
-| `composer test` | Semua tes PHPUnit di SQLite memori (±55–105 detik, 2073 tes) |
+| `composer test` | Semua tes PHPUnit di SQLite memori (±55–105 detik, 2077 tes) |
 | `php artisan test --compact <berkas> --filter=<tes>` | Tes tertentu |
 | `composer test:mysql` | **Mereset database `pintu`** (berisi data pemilik); hanya dengan izin pemilik dan cadangan |
 | `npm run typecheck` / `npm run lint` / `npm run build` | `tsc -b` / `oxlint resources/js` / `tsc -b && vite build` |
@@ -168,7 +168,8 @@ Build di Laravel Cloud: `composer install --no-dev && npm ci && npm run build &&
 | Uji CDP di Git Bash: argumen `/jalur#hash` berubah menjadi path Windows | Jalankan dengan `MSYS2_ARG_CONV_EXCL="*"` |
 | Uji mutasi gagal menulis berkas (`OSError: Invalid argument`) di Windows | Berkas terkunci sesaat; coba ulang penulisan, lalu pastikan berkas sudah pulih sebelum melanjutkan |
 | Perbaikan CSS/JS portal sudah tayang tetapi pengunjung lama tetap melihat versi lama (juga setelah muat ulang) | Domain utama menyajikan `public/assets` dengan cache setahun `immutable`; CSS/JS diberi `?v=` isi berkas oleh middleware (D-093). Cek di peramban: `performance.getEntriesByType("resource")` dengan `transferSize` 0 berarti dari cache |
-| Impor Data Potensi setahun di produksi gagal `504` (langkah *selesai* berjalan beberapa menit di MySQL Flex 512 MiB) | Jangan kerjakan hitungan atau penghapusan atas ratusan ribu baris dalam satu permintaan: ringkasan dihitung per bagian, data lama ditandai lalu dihapus 1.000 baris per kelompok, paling lama 15 detik per permintaan, diulang dari peramban (D-103) |
+| Impor Data Potensi setahun di produksi gagal `504` (langkah *selesai* berjalan beberapa menit di MySQL Flex 512 MiB) | Jangan kerjakan hitungan atau penghapusan atas ratusan ribu baris dalam satu permintaan: ringkasan dihitung per bagian, data lama ditandai lalu dihapus bertahap, diulang dari peramban (D-103) |
+| Penghapusan bertahap Data Potensi lama tetap `504` (`DELETE … WHERE potential_import_id = ? LIMIT 1000`) | Kueri itu berjalan lewat indeks kecamatan/kelurahan, jadi barisnya tersebar acak di tabel yang jauh lebih besar dari memori database. Hapus menurut kunci utama (`id BETWEEN`, rentang impor disimpan `hapus_dari`/`hapus_sampai`), jangan `COUNT` tabel besar di setiap permintaan, jangan jalankan bersamaan dengan impor, kunci agar satu penghapusan sekaligus, dan batasi ±8 detik per permintaan (D-103). Periksa rencana kueri dengan `EXPLAIN` |
 
 ## TODO / pekerjaan terbuka
 
@@ -192,7 +193,7 @@ Daftar lengkapnya di `KONTEKS-PROYEK.md` §15 dan §18.
   - Realisasi Kota Kupang (D-101): pemilik mengisi saldo awal Kota Kupang 2026 di Realisasi Target › Target produksi (kolom S/D BULAN LALU Form I.I Oktober), lalu mencocokkan Form I.I Oktober dengan contohnya; database `pintu` lokal perlu `php artisan migrate`;
   - Halaman Ikhtisar (D-099, D-100): pemilik mengaktifkan `/laporan-penerimaan` di Pengaturan › Halaman Ikhtisar produksi saat rapat dan menonaktifkannya lagi, lalu memeriksa bagian *Pembayaran PKB*; database `pintu` lokal perlu `php artisan migrate`;
   - Tanya Jawab Beranda (D-094): mulai Januari 2027 hapus kalimat keringanan Pergub 64/2026 di jawaban denda dan bayar online lewat Dashboard › Tanya Jawab;
-  - Impor Data Potensi (D-103): setelah tayang pemilik membuka Pemetaan PKB produksi sampai penghapusan data lama selesai, mengimpor ulang berkas 1 Januari 2027, memeriksa, lalu menyalakan *Tampil di portal*; database `pintu` lokal perlu `php artisan migrate`;
+  - Impor Data Potensi (D-103): data 1 Januari 2027 sudah tampil di dashboard produksi (tidak perlu impor ulang); setelah perbaikan penghapusan tayang, pemilik membuka Pemetaan PKB produksi sampai keterangan penghapusan data lama hilang, memeriksa angka, lalu menyalakan *Tampil di portal*; database `pintu` lokal perlu `php artisan migrate`;
   - Contoh dan template surat (D-102): petugas memeriksa kalimat ketiga template surat; perubahan dibuat ulang dengan `scripts/buat-template-surat.py` sebagai `-v2`, dan namanya diganti di `layanan.blade.php` serta `main.js`;
   - persyaratan mutasi masuk perlu dicocokkan petugas dengan papan loket (D-061, D-062); balik nama sudah sama dengan papan (D-102);
   - Antrean Online: keputusan tersisa, perangkat, uji QR, kamera, dan suara, uji coba paralel, lalu Irisan 5–6.

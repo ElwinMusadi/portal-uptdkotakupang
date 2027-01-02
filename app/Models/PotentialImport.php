@@ -19,13 +19,17 @@ use Illuminate\Support\Carbon;
  * Its figures appear on the public portal once an Administrator turns
  * "tampil" on (D-052 slice 2). An import replaced, dropped or deleted is
  * only marked "dihapus_pada" at once; its rows are then removed a little at
- * a time (D-103).
+ * a time (D-103), in the order of their ids: "hapus_dari" is the next id
+ * to remove and "hapus_sampai" the import's last one, found when removal
+ * starts.
  *
  * @property ?Carbon $tanggal_penetapan
  * @property ?Carbon $selesai_pada
  * @property ?Carbon $dihapus_pada
+ * @property ?int $hapus_dari
+ * @property ?int $hapus_sampai
  */
-#[Fillable(['berkas', 'jumlah', 'diterima', 'tanggal_penetapan', 'diimpor_oleh', 'selesai_pada', 'tampil', 'dihapus_pada'])]
+#[Fillable(['berkas', 'jumlah', 'diterima', 'tanggal_penetapan', 'diimpor_oleh', 'selesai_pada', 'tampil', 'dihapus_pada', 'hapus_dari', 'hapus_sampai'])]
 class PotentialImport extends Model
 {
     /** @use HasFactory<PotentialImportFactory> */
@@ -55,6 +59,8 @@ class PotentialImport extends Model
             'selesai_pada' => 'datetime',
             'tampil' => 'boolean',
             'dihapus_pada' => 'datetime',
+            'hapus_dari' => 'integer',
+            'hapus_sampai' => 'integer',
         ];
     }
 

@@ -42,15 +42,18 @@ return [
     |--------------------------------------------------------------------------
     |
     | Rows of a replaced or deleted Data Potensi import are removed a little
-    | at a time (D-103): each request deletes this many rows at once and
-    | starts no new batch after this many seconds, well under the 504 of the
-    | production gateway, then the dashboard asks again.
+    | at a time (D-103), in the order of their ids: each batch covers this
+    | many ids, and a request starts no batch it expects to end after this
+    | many seconds, well under the 504 of the production gateway, then the
+    | dashboard asks again. Removal waits while an import received a part
+    | within the last seconds given, so the two do not share the database.
     |
     */
 
     'potensi' => [
         'rows_per_delete' => 1000,
-        'seconds_per_request' => 15,
+        'seconds_per_request' => 8,
+        'seconds_after_a_part' => 120,
     ],
 
     /*

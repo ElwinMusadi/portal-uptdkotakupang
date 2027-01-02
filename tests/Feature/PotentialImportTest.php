@@ -9,7 +9,9 @@ use App\Models\Activity;
 use App\Models\PotentialImport;
 use App\Models\PotentialVehicle;
 use App\Models\User;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
@@ -90,7 +92,7 @@ class PotentialImportTest extends TestCase
         $this->assertSame('2026-10-16 03:00:00', $older->fresh()->dihapus_pada?->toDateTimeString());
         $this->assertSame('2026-10-16 02:30:00', $dropped->fresh()->dihapus_pada?->toDateTimeString());
         $this->actingAs($this->employee)->getJson('/api/pemetaan/impor')->assertJsonPath('impor.id', $id)->assertJsonPath('sisaDataLama', 1);
-        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertOk()->assertExactJson(['sisa' => 0]);
+        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertOk()->assertExactJson(['sisa' => 0, 'tunggu' => false]);
         $this->assertModelMissing($older);
         $this->assertModelMissing($dropped);
         $this->assertSame(['DH1234AB', 'DH2B', 'DH3C'], PotentialVehicle::query()->orderBy('urut')->pluck('nopol')->all());
@@ -102,6 +104,25 @@ class PotentialImportTest extends TestCase
         $this->assertSame(['mengimpor', 'Data potensi PKB penetapan 16 Okt 2026 (3 kendaraan)', 'pemetaan'], [$activity->action, $activity->target, $activity->module->value]);
         $this->actingAs($this->employee)->postJson("/api/pemetaan/impor/{$id}/selesai")->assertUnprocessable()->assertJsonValidationErrors(['impor' => 'Impor ini sudah selesai.']);
         $this->part($id, 3, [$this->row()])->assertUnprocessable()->assertJsonValidationErrors(['baris' => 'Impor ini sudah selesai.']);
+        $this->part($id, 2, [$this->row(['NOPOL' => 'DH 3 C'])])->assertUnprocessable()->assertJsonValidationErrors(['baris' => 'Impor ini sudah selesai.']);
+    }
+
+    public function test_accepts_the_last_part_sent_again_without_saving_it_twice(): void
+    {
+        $id = $this->start(4)->json('impor.id');
+        $part = [$this->row(), $this->row(['NOPOL' => 'DH 2 B'])];
+        $this->part($id, 0, $part)->assertOk()->assertExactJson(['diterima' => 2, 'jumlah' => 4]);
+
+        $this->part($id, 0, $part)->assertOk()->assertExactJson(['diterima' => 2, 'jumlah' => 4]);
+        $this->part($id, 1, [$this->row(['NOPOL' => 'DH 2 B'])])->assertOk()->assertExactJson(['diterima' => 2, 'jumlah' => 4]);
+
+        $this->assertSame(['DH1234AB', 'DH2B'], PotentialVehicle::query()->orderBy('urut')->pluck('nopol')->all());
+        $this->assertSame(2, (int) DB::table('potential_summaries')->where('potential_import_id', $id)->sum('kendaraan'));
+        $this->part($id, 0, [$this->row()])->assertUnprocessable()->assertJsonValidationErrors(['baris' => 'Bagian berkas tidak berurutan: berikutnya baris 3.']);
+        $this->part($id, 1, $part)->assertUnprocessable()->assertJsonValidationErrors(['baris' => 'Bagian berkas tidak berurutan: berikutnya baris 3.']);
+
+        $this->start(1)->assertCreated();
+        $this->part($id, 0, $part)->assertUnprocessable()->assertJsonValidationErrors(['baris' => 'Impor ini dibatalkan karena impor lain dimulai atau datanya dihapus. Mulai impor lagi.']);
     }
 
     public function test_reads_every_column_and_works_out_the_place_wheels_group_due_month_and_amount_due(): void
@@ -202,7 +223,15 @@ class PotentialImportTest extends TestCase
         $this->assertNull($current->fresh()->dihapus_pada);
         $this->assertNull(PotentialImport::query()->findOrFail($id)->dihapus_pada);
         $this->actingAs($this->employee)->getJson('/api/pemetaan/impor')->assertJsonPath('impor.id', $current->id)->assertJsonPath('sisaDataLama', 1);
-        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertOk()->assertExactJson(['sisa' => 0]);
+
+        // Removal waits while the new import receives its parts.
+        config(['pintu.potensi.seconds_after_a_part' => 60]);
+        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertOk()->assertExactJson(['sisa' => 1, 'tunggu' => true]);
+        $this->travel(60)->seconds();
+        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertOk()->assertExactJson(['sisa' => 1, 'tunggu' => true]);
+        $this->assertSame(1, PotentialVehicle::query()->count());
+        $this->travel(1)->seconds();
+        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertOk()->assertExactJson(['sisa' => 0, 'tunggu' => false]);
         $this->assertModelMissing($left);
         $this->assertModelExists($current);
         $this->assertSame(0, PotentialVehicle::query()->count());
@@ -239,37 +268,92 @@ class PotentialImportTest extends TestCase
         $this->assertSame($counted, $this->summaryRows($id));
     }
 
-    public function test_removes_data_replaced_or_deleted_a_batch_at_a_time_within_the_time_of_a_request(): void
+    public function test_removes_data_replaced_or_deleted_a_batch_of_ids_at_a_time_within_the_time_of_a_request(): void
     {
         config(['pintu.potensi.rows_per_delete' => 2, 'pintu.potensi.seconds_per_request' => 0]);
-        $later = PotentialImport::factory()->create(['dihapus_pada' => '2026-10-16 02:50:00']);
+        $later = PotentialImport::factory()->create(['jumlah' => 1, 'diterima' => 1, 'dihapus_pada' => '2026-10-16 02:50:00']);
         PotentialVehicle::factory()->for($later, 'import')->create();
-        $earlier = PotentialImport::factory()->create(['dihapus_pada' => '2026-10-16 02:40:00']);
-        PotentialVehicle::factory()->count(5)->for($earlier, 'import')->create();
+        $earlier = PotentialImport::factory()->create(['jumlah' => 5, 'diterima' => 5, 'dihapus_pada' => '2026-10-16 02:40:00']);
+        $ids = PotentialVehicle::factory()->count(5)->for($earlier, 'import')->create()->modelKeys();
         DB::table('potential_summaries')->insert(['potential_import_id' => $earlier->id, 'kecamatan' => '', 'kelurahan' => '', 'kelompok' => 'taat', 'tahun_tunggak' => 0, 'jenis' => '', 'hasil_kunjungan' => '', 'kendaraan' => 5, 'pokok_pajak' => 0, 'denda_berjalan' => 0, 'pokok_tunggak' => 0, 'denda_tunggak' => 0, 'tagihan' => 0]);
-        $current = PotentialImport::factory()->create(['selesai_pada' => '2026-10-16 02:45:00']);
+        $current = PotentialImport::factory()->create(['jumlah' => 2, 'diterima' => 2, 'selesai_pada' => '2026-10-16 02:45:00']);
         PotentialVehicle::factory()->count(2)->for($current, 'import')->create();
-        $receiving = PotentialImport::factory()->unfinished()->create();
+        $receiving = PotentialImport::factory()->unfinished()->create(['diterima' => 1, 'updated_at' => '2026-10-16 02:57:59']);
         PotentialVehicle::factory()->for($receiving, 'import')->create();
 
         $this->actingAs($this->employee)->getJson('/api/pemetaan/impor')->assertJsonPath('impor.id', $current->id)->assertJsonPath('sisaDataLama', 6);
-        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertExactJson(['sisa' => 4]);
-        $this->assertSame([3, 1], [$earlier->vehicles()->count(), $later->vehicles()->count()]);
-        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertExactJson(['sisa' => 2]);
-        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertExactJson(['sisa' => 0]);
-
+        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertExactJson(['sisa' => 4, 'tunggu' => false]);
+        $this->assertSame([$ids[2], $ids[3], $ids[4]], $earlier->vehicles()->orderBy('id')->pluck('id')->all());
+        $this->assertSame([$ids[2], $ids[4], 1], [$earlier->fresh()->hapus_dari, $earlier->fresh()->hapus_sampai, $later->vehicles()->count()]);
+        $this->assertNull($later->fresh()->hapus_sampai);
+        $this->actingAs($this->employee)->getJson('/api/pemetaan/impor')->assertJsonPath('sisaDataLama', 4);
+        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertExactJson(['sisa' => 2, 'tunggu' => false]);
+        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertExactJson(['sisa' => 1, 'tunggu' => false]);
         $this->assertModelMissing($earlier);
+        $this->assertNull($later->fresh()->hapus_sampai);
+        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertExactJson(['sisa' => 0, 'tunggu' => false]);
+
         $this->assertModelMissing($later);
         $this->assertSame(0, DB::table('potential_summaries')->count());
         $this->assertSame([2, 1], [$current->vehicles()->count(), $receiving->vehicles()->count()]);
-        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertExactJson(['sisa' => 0]);
+        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertExactJson(['sisa' => 0, 'tunggu' => false]);
         $this->assertSame(0, Activity::query()->count());
 
         config(['pintu.potensi.seconds_per_request' => 15]);
         $current->update(['dihapus_pada' => now()]);
-        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertExactJson(['sisa' => 0]);
+        $empty = PotentialImport::factory()->unfinished()->discarded()->create(['updated_at' => '2026-10-16 02:00:00']);
+        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertExactJson(['sisa' => 0, 'tunggu' => false]);
         $this->assertModelMissing($current);
+        $this->assertModelMissing($empty);
         $this->assertSame(1, PotentialVehicle::query()->count());
+    }
+
+    public function test_starts_no_batch_expected_to_end_after_the_time_of_a_request(): void
+    {
+        config(['pintu.potensi.rows_per_delete' => 1, 'pintu.potensi.seconds_per_request' => 9]);
+        $discarded = PotentialImport::factory()->discarded()->create(['jumlah' => 5, 'diterima' => 5]);
+        PotentialVehicle::factory()->count(5)->for($discarded, 'import')->create();
+        DB::listen(function (QueryExecuted $query): void {
+            if (str_starts_with($query->sql, 'delete from "potential_vehicles"')) {
+                $this->travel(3)->seconds();
+            }
+        });
+
+        // Each batch takes 3 seconds: after two, a third would end after 9.
+        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertExactJson(['sisa' => 3, 'tunggu' => false]);
+        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertExactJson(['sisa' => 1, 'tunggu' => false]);
+        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertExactJson(['sisa' => 0, 'tunggu' => false]);
+        $this->assertModelMissing($discarded);
+    }
+
+    public function test_removes_an_import_without_rows_at_once_and_counts_no_more_rows_left_than_it_received(): void
+    {
+        config(['pintu.potensi.rows_per_delete' => 1, 'pintu.potensi.seconds_per_request' => 0]);
+        $empty = PotentialImport::factory()->unfinished()->discarded()->create(['updated_at' => '2026-10-16 02:00:00']);
+        $gapped = PotentialImport::factory()->create(['jumlah' => 2, 'diterima' => 2, 'dihapus_pada' => '2026-10-16 02:40:00']);
+        PotentialVehicle::factory()->for($gapped, 'import')->create(['id' => 100]);
+        PotentialVehicle::factory()->for($gapped, 'import')->create(['id' => 105]);
+
+        // The empty import goes without a batch, so the one batch of the
+        // request goes to the next import, whose ids skip a few numbers.
+        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertExactJson(['sisa' => 2, 'tunggu' => false]);
+        $this->assertModelMissing($empty);
+        $this->assertSame([101, 105, [105]], [$gapped->fresh()->hapus_dari, $gapped->fresh()->hapus_sampai, $gapped->vehicles()->pluck('id')->all()]);
+    }
+
+    public function test_removes_nothing_while_another_removal_runs(): void
+    {
+        $discarded = PotentialImport::factory()->discarded()->create(['jumlah' => 2, 'diterima' => 2]);
+        PotentialVehicle::factory()->count(2)->for($discarded, 'import')->create();
+        $lock = Cache::lock('pemetaan:hapus-data-lama', 60);
+        $this->assertTrue($lock->get());
+
+        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertOk()->assertExactJson(['sisa' => 2, 'tunggu' => true]);
+        $this->assertSame(2, PotentialVehicle::query()->count());
+
+        $lock->release();
+        $this->actingAs($this->employee)->deleteJson('/api/pemetaan/impor/lama')->assertOk()->assertExactJson(['sisa' => 0, 'tunggu' => false]);
+        $this->assertTrue(Cache::lock('pemetaan:hapus-data-lama', 60)->get());
     }
 
     public function test_the_migration_marks_every_import_but_the_one_shown_for_removal(): void
@@ -296,7 +380,7 @@ class PotentialImportTest extends TestCase
     {
         $administrator = User::factory()->administrator()->create();
         $this->actingAs($administrator)->deleteJson('/api/pemetaan/impor')->assertNotFound();
-        $current = PotentialImport::factory()->create(['jumlah' => 2]);
+        $current = PotentialImport::factory()->create(['jumlah' => 2, 'diterima' => 2]);
         PotentialVehicle::factory()->count(2)->for($current, 'import')->create();
 
         $this->actingAs($administrator)->deleteJson('/api/pemetaan/impor')->assertNoContent();
@@ -305,7 +389,7 @@ class PotentialImportTest extends TestCase
         $this->assertSame(['menghapus', 'Data potensi PKB penetapan 16 Okt 2026 (2 kendaraan)'], [Activity::query()->sole()->action, Activity::query()->sole()->target]);
         $this->actingAs($administrator)->getJson('/api/pemetaan/impor')->assertExactJson(['impor' => null, 'sisaDataLama' => 2]);
         $this->actingAs($administrator)->deleteJson('/api/pemetaan/impor')->assertNotFound();
-        $this->actingAs($administrator)->deleteJson('/api/pemetaan/impor/lama')->assertOk()->assertExactJson(['sisa' => 0]);
+        $this->actingAs($administrator)->deleteJson('/api/pemetaan/impor/lama')->assertOk()->assertExactJson(['sisa' => 0, 'tunggu' => false]);
         $this->assertModelMissing($current);
         $this->assertSame(0, PotentialVehicle::query()->count());
     }

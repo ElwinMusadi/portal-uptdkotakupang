@@ -624,7 +624,9 @@ function SheetKendaraan({ id, tutup }: { id: number | null; tutup: () => void })
 /**
  * Baris data lama (digantikan impor baru atau dihapus Administrator) yang
  * sedang dihapus bertahap di server (D-103). Berjalan sendiri selama masih
- * ada sisa, dan dilanjutkan setiap kali halaman ini dibuka lagi.
+ * ada sisa, berhenti sementara selama impor berjalan, mencoba lagi bila
+ * gagal sementara, dan dilanjutkan setiap kali halaman ini dibuka lagi.
+ * Sisanya perkiraan server, tanpa menghitung tabel.
  */
 function PenghapusanDataLama({ sisa }: { sisa: number }) {
   const qc = useQueryClient()
@@ -642,7 +644,7 @@ function PenghapusanDataLama({ sisa }: { sisa: number }) {
       {galat ? (
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-destructive">
-            Data lama belum selesai dihapus dari server ({angka(sisa)} baris): {galat}
+            Data lama belum selesai dihapus dari server (sekitar {angka(sisa)} baris): {galat}
           </span>
           <Button variant="outline" size="sm" onClick={() => setGalat(null)}>
             Lanjutkan
@@ -652,7 +654,8 @@ function PenghapusanDataLama({ sisa }: { sisa: number }) {
         <p className="flex items-start gap-2">
           <Spinner aria-hidden className="mt-0.5 shrink-0" />
           <span>
-            Menghapus data potensi lama dari server: {angka(sisa)} baris tersisa. Data ini sudah tidak dipakai pemetaan; halaman tetap bisa digunakan.
+            Menghapus data potensi lama dari server: sekitar {angka(sisa)} baris tersisa. Data ini sudah tidak dipakai pemetaan dan halaman tetap bisa
+            digunakan; biarkan dashboard terbuka sampai baris ini hilang.
           </span>
         </p>
       )}
